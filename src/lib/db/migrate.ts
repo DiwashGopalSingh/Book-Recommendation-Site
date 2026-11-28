@@ -1,10 +1,17 @@
 import { migrate } from "drizzle-orm/pglite/migrator";
-import { getDatabase } from "./index";
+import { PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import { migrate as migratePostgres } from "drizzle-orm/postgres-js/migrator";
+import { getDatabaseConnection } from "./index";
 import path from "path";
 
 export async function runMigrations() {
   console.log("Applying database migrations...");
-  const db = await getDatabase();
+  const db = await getDatabaseConnection();
+  const migrationsFolder = path.join(process.cwd(), "drizzle");
+  if (db instanceof PostgresJsDatabase) {
+    await migratePostgres(db, { migrationsFolder });
+    return;
+  }
   try {
     // Attempt to enable pg_trgm and vector extensions
     try {
@@ -21,7 +28,6 @@ export async function runMigrations() {
       console.log("- vector note:", (e as Error).message);
     }
 
-    const migrationsFolder = path.join(process.cwd(), "drizzle");
     await migrate(db, { migrationsFolder });
     console.log("✓ All migrations successfully applied to PGLite database.");
   } catch (error) {
