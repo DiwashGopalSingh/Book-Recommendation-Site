@@ -1,4 +1,5 @@
 import similaritiesData from "@/lib/catalog/book-similarities.json";
+import type { ShelvedBookItem } from "@/lib/catalog/shelfStore";
 import type { DiscoveryBook } from "@/lib/catalog/discovery";
 
 export interface SimilarBookMatch {
@@ -12,7 +13,6 @@ export interface SimilarBookMatch {
   genreSlug: string;
   audienceLevel: string;
   score: number;
-  matchPercentage: number;
   reason: string;
   sharedSubjects: string[];
 }
@@ -57,7 +57,6 @@ export function getSimilarBooks(slug: string, limit = 8, catalog: DiscoveryBook[
         genreSlug: candidate.genreSlug,
         audienceLevel: candidate.audienceLevel,
         score: Math.min(1, score),
-        matchPercentage: Math.min(99, Math.max(50, Math.round(score * 100 + 40))),
         reason,
         sharedSubjects: shared,
       };
@@ -77,17 +76,22 @@ export interface UserPreferencesInput {
   readingGoal?: string;
 }
 
-/**
- * 2. Get Personalized Recommendations based on a user's shelved/rated books and explicit preferences.
- * Transparent explanation generated for every recommendation.
- */
+type ShelfSignal = Pick<ShelvedBookItem, "slug" | "status" | "rating">;
+
+const statusWeight = { want_to_read: 0.25, reading: 0.5, read: 1, did_not_finish: -1 };
+
+function shelfWeight({ status, rating }: ShelfSignal) {
+  // A rating is explicit feedback. Three stars are neutral, so status breaks the tie.
+  return rating == null ? statusWeight[status] : (rating - 3) + 0.25 * statusWeight[status];
+}
+
 export function getPersonalizedRecommendations(
-  shelvedSlugs: string[] = [],
+  shelf: ShelfSignal[] = [],
   limit = 8,
   preferences: UserPreferencesInput | undefined,
   catalog: DiscoveryBook[]
 ): RecommendationResponse {
-  const hasShelved = Array.isArray(shelvedSlugs) && shelvedSlugs.length > 0;
+  const hasShelved = shelf.length > 0;
   const hasPreferences = Boolean(
     preferences &&
       ((preferences.genres && preferences.genres.length > 0) ||
@@ -122,8 +126,7 @@ export function getPersonalizedRecommendations(
         genreBadge: b.genreBadge,
         genreSlug: b.genreSlug,
         audienceLevel: b.audienceLevel,
-        score: 0.9,
-        matchPercentage: 92,
+        score: 0,
         reason: "Curated library classic to start your taste profile",
         sharedSubjects: b.subjects.slice(0, 2),
       }));
@@ -136,47 +139,29 @@ export function getPersonalizedRecommendations(
     };
   }
 
-  const shelvedSet = new Set(shelvedSlugs || []);
-  const userBooks = catalog.filter((b) => shelvedSet.has(b.slug));
-
-  // Build taste profile distributions
-  const preferredGenres: Record<string, number> = {};
-  const preferredSubjects: Record<string, number> = {};
-  const preferredAuthors: Record<string, number> = {};
+  const shelfBySlug = new Map(shelf.map(entry => [entry.slug, entry]));
+  const userBooks = catalog.flatMap(book => {
+    const entry = shelfBySlug.get(book.slug);
+    return entry ? [{ book, weight: shelfWeight(entry), subjects: new Set(book.subjects.map(s => s.toLowerCase().trim())) }] : [];
+  });
   const explicitGenres = new Set(preferences?.genres || []);
-  const explicitInterests = (preferences?.interests || []).map((i) => i.toLowerCase().trim());
-
-  // 1. Explicit preferences give high primary weighting
-  for (const g of explicitGenres) {
-    preferredGenres[g] = (preferredGenres[g] || 0) + 3.5;
-  }
-
-  // 2. Shelved books enrich the profile
-  for (const b of userBooks) {
-    if (b.genreSlug) preferredGenres[b.genreSlug] = (preferredGenres[b.genreSlug] || 0) + 1.2;
-    if (b.authorSlug) preferredAuthors[b.authorSlug] = (preferredAuthors[b.authorSlug] || 0) + 2.0;
-    for (const subj of b.subjects) {
-      const sKey = subj.toLowerCase().trim();
-      preferredSubjects[sKey] = (preferredSubjects[sKey] || 0) + 1.0;
-    }
-  }
+  const explicitInterests = (preferences?.interests || []).map(i => i.toLowerCase().trim());
+  const neutralBooks: DiscoveryBook[] = [];
 
   // Score candidate books that the user has NOT yet shelved
   const candidateScores: (SimilarBookMatch & { sourceShelvedTitle?: string })[] = [];
 
   for (const candidate of catalog) {
-    if (shelvedSet.has(candidate.slug)) continue; // Filter out already shelved books
+    if (shelfBySlug.has(candidate.slug)) continue; // Filter out already shelved books
 
     let score = 0;
     let explicitInterestMatch: string | null = null;
-    const matchingSubjects: string[] = [];
+    let matchingSubjects: string[] = [];
 
     // Explicit Genre affinity
     const isExplicitGenre = explicitGenres.has(candidate.genreSlug);
     if (isExplicitGenre) {
       score += 2.2;
-    } else if (preferredGenres[candidate.genreSlug]) {
-      score += 0.4 * preferredGenres[candidate.genreSlug];
     }
 
     // Explicit Interest keywords affinity (against title, subjects, curator note)
@@ -201,38 +186,26 @@ export function getPersonalizedRecommendations(
       }
     }
 
-    // Author affinity
-    if (preferredAuthors[candidate.authorSlug]) {
-      score += 0.5 * preferredAuthors[candidate.authorSlug];
-    }
-
-    // Subject affinity from shelves
-    for (const s of candidate.subjects) {
-      const sKey = s.toLowerCase().trim();
-      if (preferredSubjects[sKey]) {
-        score += 0.25 * preferredSubjects[sKey];
-        matchingSubjects.push(s);
+    // Apply the same signed weight to every similarity signal from a shelf entry.
+    let bestSourceBook: DiscoveryBook | undefined;
+    let bestContribution = 0;
+    for (const { book, weight, subjects } of userBooks) {
+      const shared = candidate.subjects.filter(s => subjects.has(s.toLowerCase().trim()));
+      const sameAuthor = candidate.authorSlug && candidate.authorSlug === book.authorSlug;
+      const sameGenre = candidate.genreSlug && candidate.genreSlug === book.genreSlug;
+      const neighbor = similarityWeights.get(book.slug)?.find(item => item.slug === candidate.slug);
+      const affinity = (sameAuthor ? 1 : 0) + (sameGenre ? 0.48 : 0) + shared.length * 0.25 + (neighbor?.score ?? 0) * 1.5;
+      const contribution = weight * affinity;
+      score += contribution;
+      if (contribution > bestContribution) {
+        bestContribution = contribution;
+        bestSourceBook = book;
+        matchingSubjects = shared;
       }
     }
 
-    // Direct pairwise similarity connection to one of user's shelved books
-    let bestSourceBook: DiscoveryBook | null = null;
-    let highestPairSim = 0;
-
-    for (const userB of userBooks) {
-      const neighbors = similarityWeights.get(userB.slug) || [];
-      const match = neighbors.find((n) => n.slug === candidate.slug);
-      if (match && match.score > highestPairSim) {
-        highestPairSim = match.score;
-        bestSourceBook = userB;
-      }
-    }
-
-    if (bestSourceBook && highestPairSim > 0.3) {
-      score += highestPairSim * 1.5;
-    }
-
-    if (score > 0.35 || matchingSubjects.length > 0) {
+    if (score === 0) neutralBooks.push(candidate);
+    if (score > 0) {
       let reason = "";
       if (explicitInterestMatch) {
         const titleCaseInterest = explicitInterestMatch
@@ -244,10 +217,6 @@ export function getPersonalizedRecommendations(
         reason = `Selected from your chosen genre: ${candidate.genreBadge}`;
       } else if (bestSourceBook) {
         reason = `Because you shelved "${bestSourceBook.title}"`;
-      } else if (preferredAuthors[candidate.authorSlug]) {
-        reason = `Author match: more by ${candidate.authorName}`;
-      } else if (matchingSubjects.length > 0) {
-        reason = `Strong match for your interest in ${matchingSubjects.slice(0, 2).join(' & ')}`;
       } else {
         reason = `Recommended for your ${candidate.genreBadge} taste profile`;
       }
@@ -263,7 +232,6 @@ export function getPersonalizedRecommendations(
         genreSlug: candidate.genreSlug,
         audienceLevel: candidate.audienceLevel,
         score,
-        matchPercentage: Math.min(99, Math.max(72, Math.round(score * 12 + 65))),
         reason,
         sharedSubjects: matchingSubjects.slice(0, 3),
         sourceShelvedTitle: bestSourceBook?.title,
@@ -276,7 +244,7 @@ export function getPersonalizedRecommendations(
 
   const topRecommendations = candidateScores.slice(0, limit);
   if (hasShelved && topRecommendations.length === 0 && limit > 0) {
-    const starter = getPersonalizedRecommendations([], limit, undefined, catalog.filter(book => !shelvedSet.has(book.slug)));
+    const starter = getPersonalizedRecommendations([], limit, undefined, neutralBooks);
     return { ...starter, isColdStart: false, explanationNote: "Your shelf has no matching titles yet. Here are curated picks to explore." };
   }
 

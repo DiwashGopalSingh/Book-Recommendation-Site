@@ -72,6 +72,30 @@ async function checkDiscovery() {
       assert.ok(data.recommendations.some((book: { slug: string }) => book.slug === second.slug));
       assert.ok(data.recommendations.every((book: { slug: string }) => book.slug !== first.slug));
     }
+    // Change feedback on the same book while keeping the catalog and reader fixed.
+    async function relatedScore(status: typeof schema.userBooks.$inferSelect.status, rating: number | null) {
+      await mutateShelfItem(reader.id, first.slug, { status, rating });
+      const response = await recommendations.POST(new NextRequest(url, { method: "POST", headers, body: "{}" }));
+      assert.equal(response.status, 200);
+      const data = await response.json();
+      const related = data.recommendations.find((b: { slug: string }) => b.slug === second.slug);
+      assert.ok(data.recommendations.every((b: object) => !("matchPercentage" in b)));
+      return related?.score as number | undefined;
+    }
+    const want = await relatedScore("want_to_read", null);
+    const reading = await relatedScore("reading", null);
+    const finished = await relatedScore("read", null);
+    const favorite = await relatedScore("read", 5);
+    assert.ok(want && reading && finished && favorite);
+    assert.ok(want < reading && reading < finished && finished < favorite);
+    assert.equal(await relatedScore("read", 1), undefined);
+    assert.equal(await relatedScore("did_not_finish", null), undefined);
+    const negative = await (await recommendations.GET(new NextRequest(url, { headers }))).json();
+    assert.deepEqual(negative.recommendations.map((b: { slug: string }) => b.slug), ["moby-dick"]);
+    const starter = await (await recommendations.GET(new NextRequest(url))).json();
+    assert.ok(starter.isColdStart && starter.recommendations.length);
+    assert.ok(starter.recommendations.every((b: object) => !("matchPercentage" in b)));
+
     const similar = await recommendations.GET(new NextRequest(url + "?slug=" + first.slug));
     assert.equal((await similar.json()).similar[0].slug, second.slug);
     await runSeed();

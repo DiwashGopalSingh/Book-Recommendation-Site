@@ -307,9 +307,6 @@ function SearchPageContent() {
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                           loading="lazy"
                         />
-                        <div className="absolute top-2 right-2 bg-white/95 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-600/30 shadow-xs">
-                          {reco.matchPercentage}% Match
-                        </div>
                         <div className="absolute bottom-2 left-2 bg-white/95 text-stone-700 text-[9px] font-medium px-1.5 py-0.5 rounded border border-stone-200 shadow-xs">
                           {reco.genreBadge}
                         </div>
@@ -471,9 +468,6 @@ function SearchPageContent() {
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                           loading="lazy"
                         />
-                        <div className="absolute top-2 right-2 bg-white/95 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-600/30 shadow-xs">
-                          {reco.matchPercentage}% Match
-                        </div>
                         <div className="absolute bottom-2 left-2 bg-white/95 text-stone-700 text-[9px] font-medium px-1.5 py-0.5 rounded border border-stone-200 shadow-xs">
                           {reco.genreBadge}
                         </div>

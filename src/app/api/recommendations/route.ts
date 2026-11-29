@@ -6,8 +6,12 @@ import { sessionReader } from "@/lib/session";
 
 async function recommendationShelf(req: NextRequest, guestSlugs: string[] = []) {
   const reader = await sessionReader(req);
-  if (!reader) return guestSlugs;
-  return (await getAllShelvedBooks(reader.id)).map(book => book.slug);
+  if (!reader) {
+    return (Array.isArray(guestSlugs) ? guestSlugs : [])
+      .filter(slug => typeof slug === "string")
+      .map(slug => ({ slug, status: "want_to_read" as const, rating: null }));
+  }
+  return (await getAllShelvedBooks(reader.id)).map(({ slug, status, rating }) => ({ slug, status, rating }));
 }
 
 export async function GET(req: NextRequest) {
@@ -25,8 +29,8 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    const shelvedSlugs = await recommendationShelf(req);
-    const reco = getPersonalizedRecommendations(shelvedSlugs, limit, undefined, await getDiscoveryBooks());
+    const shelf = await recommendationShelf(req);
+    const reco = getPersonalizedRecommendations(shelf, limit, undefined, await getDiscoveryBooks());
     return NextResponse.json(reco, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("GET /api/recommendations error:", error);
@@ -41,9 +45,9 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { limit = 8, preferences } = body;
-    const shelvedSlugs = await recommendationShelf(req, body.shelvedSlugs);
+    const shelf = await recommendationShelf(req, body.shelvedSlugs);
 
-    const reco = getPersonalizedRecommendations(shelvedSlugs, limit, preferences, await getDiscoveryBooks());
+    const reco = getPersonalizedRecommendations(shelf, limit, preferences, await getDiscoveryBooks());
     return NextResponse.json(reco, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("POST /api/recommendations error:", error);

@@ -274,9 +274,6 @@ export function Navbar({ onOpenAuth, onOpenPreferences, savedCount }: NavbarProp
                         </p>
                       </div>
                     </div>
-                    <span className="flex-none text-[10px] font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 rounded">
-                      {reco.matchPercentage}%
-                    </span>
                   </Link>
                 ))}
               </div>
