@@ -22,7 +22,7 @@ export interface FeaturedBook {
   author: string;
   year: string;
   genre: string;
-  audience: 'children' | 'teen' | 'adult' | 'all';
+  audience: 'children' | 'teen' | 'adult' | 'all' | 'unknown';
   cover: string;
   description: string;
   pages: number;
@@ -32,234 +32,22 @@ export interface FeaturedBook {
   featuredReason: string;
 }
 
-export const FEATURED_HERO_BOOKS: FeaturedBook[] = [
-  {
-    id: 'pride-and-prejudice',
-    title: 'Pride and Prejudice',
-    author: 'Jane Austen',
-    year: '1813',
-    genre: 'Classic Romance',
-    audience: 'all',
-    cover: 'https://covers.openlibrary.org/b/id/12645114-M.jpg',
-    description: 'A witty comedy of manners depicting the turbulent relationship between Elizabeth Bennet and the enigmatic Mr. Darcy.',
-    pages: 432,
-    readUrl: 'https://www.gutenberg.org/ebooks/1342',
-    rating: 4.9,
-    ratingCount: 520,
-    featuredReason: '#1 Most Popular Classic · Timeless Literary Wit',
-  },
-  {
-    id: 'frankenstein',
-    title: 'Frankenstein',
-    author: 'Mary Shelley',
-    year: '1818',
-    genre: 'Gothic Sci-Fi',
-    audience: 'teen',
-    cover: 'https://covers.openlibrary.org/b/id/8232063-M.jpg',
-    description: 'The chilling tale of Victor Frankenstein and the sentient creature he creates in an unorthodox scientific experiment.',
-    pages: 280,
-    readUrl: 'https://www.gutenberg.org/ebooks/84',
-    rating: 4.8,
-    ratingCount: 465,
-    featuredReason: 'Foundational Sci-Fi & Gothic Horror Masterwork',
-  },
-  {
-    id: 'dracula',
-    title: 'Dracula',
-    author: 'Bram Stoker',
-    year: '1897',
-    genre: 'Gothic Horror',
-    audience: 'teen',
-    cover: 'https://covers.openlibrary.org/b/id/12216503-M.jpg',
-    description: 'Young solicitor Jonathan Harker journeys to Transylvania to conclude a property deal with Count Dracula, uncovering an ancient bloodthirsty predator.',
-    pages: 418,
-    readUrl: 'https://www.gutenberg.org/ebooks/345',
-    rating: 4.8,
-    ratingCount: 490,
-    featuredReason: 'Global Horror Phenomenon · The Ultimate Vampire Classic',
-  },
-  {
-    id: 'the-picture-of-dorian-gray',
-    title: 'The Picture of Dorian Gray',
-    author: 'Oscar Wilde',
-    year: '1890',
-    genre: 'Gothic & Decadence',
-    audience: 'teen',
-    cover: 'https://covers.openlibrary.org/b/id/8232216-M.jpg',
-    description: 'Dorian Gray trades his soul so that his portrait ages while he maintains unblemished youth, descending into ruthless aesthetic hedonism.',
-    pages: 260,
-    readUrl: 'https://www.gutenberg.org/ebooks/174',
-    rating: 4.85,
-    ratingCount: 512,
-    featuredReason: 'Wilde\'s Crowning Masterpiece of Vanity and Sin',
-  },
-  {
-    id: 'the-hound-of-the-baskervilles',
-    title: 'The Hound of the Baskervilles',
-    author: 'Arthur Conan Doyle',
-    year: '1902',
-    genre: 'Mystery & Crime',
-    audience: 'teen',
-    cover: 'https://covers.openlibrary.org/b/id/9411873-M.jpg',
-    description: 'Sherlock Holmes and Dr. Watson investigate the curse of an otherworldly spectral hound haunting Dartmoor manor.',
-    pages: 256,
-    readUrl: 'https://www.gutenberg.org/ebooks/2852',
-    rating: 4.9,
-    ratingCount: 580,
-    featuredReason: 'The Pinnacle of Sherlockian Deduction & Suspense',
-  },
-  {
-    id: 'alices-adventures-in-wonderland',
-    title: "Alice's Adventures in Wonderland",
-    author: 'Lewis Carroll',
-    year: '1865',
-    genre: "Children's & YA",
-    audience: 'children',
-    cover: 'https://covers.openlibrary.org/b/id/8232335-M.jpg',
-    description: 'Young Alice tumbles down a rabbit hole into a nonsensical wonderland populated by the White Rabbit, Mad Hatter, and Queen of Hearts.',
-    pages: 160,
-    readUrl: 'https://www.gutenberg.org/ebooks/11',
-    rating: 4.8,
-    ratingCount: 440,
-    featuredReason: 'Beloved Worldwide · Masterpiece of Wonder & Imagination',
-  },
-  {
-    id: 'the-time-machine',
-    title: 'The Time Machine',
-    author: 'H.G. Wells',
-    year: '1895',
-    genre: 'Sci-Fi Classic',
-    audience: 'teen',
-    cover: 'https://covers.openlibrary.org/b/id/8232043-M.jpg',
-    description: 'An inventive Victorian scientist travels into the year 802,701 AD, discovering humanity fractured into the Eloi and subterranean Morlocks.',
-    pages: 118,
-    readUrl: 'https://www.gutenberg.org/ebooks/35',
-    rating: 4.75,
-    ratingCount: 395,
-    featuredReason: 'The Original Time Travel Odyssey that Defined Sci-Fi',
-  },
-  {
-    id: 'the-count-of-monte-cristo',
-    title: 'The Count of Monte Cristo',
-    author: 'Alexandre Dumas',
-    year: '1844',
-    genre: 'Epic Adventure',
-    audience: 'teen',
-    cover: 'https://covers.openlibrary.org/b/id/8232156-M.jpg',
-    description: 'Wrongfully imprisoned in the Chateau d\'If, Edmond Dantès escapes, claims a fabulous treasure, and meticulously avenges his betrayers.',
-    pages: 1276,
-    readUrl: 'https://www.gutenberg.org/ebooks/1184',
-    rating: 4.95,
-    ratingCount: 610,
-    featuredReason: 'The Ultimate Epic of Justice, Vengeance, and Triumph',
-  },
-  {
-    id: 'moby-dick',
-    title: 'Moby-Dick',
-    author: 'Herman Melville',
-    year: '1851',
-    genre: 'Maritime Adventure',
-    audience: 'teen',
-    cover: 'https://covers.openlibrary.org/b/id/8232141-M.jpg',
-    description: 'Ishmael sails aboard the Pequod under Captain Ahab, whose monomaniacal quest against the white sperm whale leads into cosmic fate.',
-    pages: 635,
-    readUrl: 'https://www.gutenberg.org/ebooks/2701',
-    rating: 4.7,
-    ratingCount: 420,
-    featuredReason: 'Monumental Saga of Obsession and the Open Sea',
-  },
-  {
-    id: 'jane-eyre',
-    title: 'Jane Eyre',
-    author: 'Charlotte Brontë',
-    year: '1847',
-    genre: 'Gothic Romance',
-    audience: 'teen',
-    cover: 'https://covers.openlibrary.org/b/id/8232244-M.jpg',
-    description: 'Orphaned governess Jane Eyre falls in love with the brooding Edward Rochester at Thornfield Hall, uncovering a dark secret concealed in the attic.',
-    pages: 507,
-    readUrl: 'https://www.gutenberg.org/ebooks/1260',
-    rating: 4.85,
-    ratingCount: 475,
-    featuredReason: 'Fierce Moral Independence and Unforgettable Romance',
-  },
-  {
-    id: 'wuthering-heights',
-    title: 'Wuthering Heights',
-    author: 'Emily Brontë',
-    year: '1847',
-    genre: 'Passionate Drama',
-    audience: 'teen',
-    cover: 'https://covers.openlibrary.org/b/id/8232248-M.jpg',
-    description: 'The destructive, supernatural passion between Heathcliff and Catherine Earnshaw on the windswept Yorkshire moors wrecks vengeance across two generations.',
-    pages: 416,
-    readUrl: 'https://www.gutenberg.org/ebooks/768',
-    rating: 4.8,
-    ratingCount: 430,
-    featuredReason: 'A Raw, Untamable Force of Passionate Drama',
-  },
-  {
-    id: 'the-odyssey',
-    title: 'The Odyssey',
-    author: 'Homer',
-    year: '800 BC',
-    genre: 'Myth & Epic Poetry',
-    audience: 'all',
-    cover: 'https://covers.openlibrary.org/b/id/9045853-M.jpg',
-    description: 'The ten-year voyage of Odysseus navigating mythical perils, sirens, and monsters on his heroic journey back to Ithaca.',
-    pages: 540,
-    readUrl: 'https://www.gutenberg.org/ebooks/1727',
-    rating: 4.9,
-    ratingCount: 510,
-    featuredReason: 'The Supreme Maritime Journey in Human Storytelling',
-  },
-  {
-    id: 'meditations',
-    title: 'Meditations',
-    author: 'Marcus Aurelius',
-    year: '180 AD',
-    genre: 'Stoic Philosophy',
-    audience: 'adult',
-    cover: 'https://covers.openlibrary.org/b/id/12836246-M.jpg',
-    description: 'Private spiritual reflections and moral exercises on resilience, duty, and tranquility by the Roman Emperor.',
-    pages: 256,
-    readUrl: 'https://www.gutenberg.org/ebooks/2680',
-    rating: 4.95,
-    ratingCount: 650,
-    featuredReason: 'Top Read in World Philosophy · Stoic Fortress',
-  },
-  {
-    id: 'the-adventures-of-sherlock-holmes',
-    title: 'The Adventures of Sherlock Holmes',
-    author: 'Arthur Conan Doyle',
-    year: '1892',
-    genre: 'Detective Fiction',
-    audience: 'teen',
-    cover: 'https://covers.openlibrary.org/b/id/12836246-M.jpg',
-    description: 'Twelve quintessential Baker Street cases including "A Scandal in Bohemia", "The Red-Headed League", and "The Speckled Band".',
-    pages: 307,
-    readUrl: 'https://www.gutenberg.org/ebooks/1661',
-    rating: 4.85,
-    ratingCount: 480,
-    featuredReason: 'The World’s Most Renowned Consulting Detective',
-  },
-];
-
 interface CoverflowHeroProps {
-  books?: FeaturedBook[];
+  books: FeaturedBook[];
   onSelectShelf?: (bookId: string, shelf: string) => void;
   onBookShelfToggle?: (bookId: string) => void;
   savedBooks?: string[];
 }
 
 export function CoverflowHero({
-  books = FEATURED_HERO_BOOKS,
+  books,
   onSelectShelf,
   onBookShelfToggle,
   savedBooks = [],
 }: CoverflowHeroProps) {
   const router = useRouter();
-  const [activeIndex, setActiveIndex] = useState(2); // Start on Dracula / Hound
+  const [selectedIndex, setActiveIndex] = useState(Math.min(2, books.length - 1));
+  const activeIndex = Math.min(selectedIndex, books.length - 1);
   const [activeShelf, setActiveShelf] = useState<{ [bookId: string]: string }>({});
 
   // Real-time drag-clicking states
@@ -580,7 +368,7 @@ export function CoverflowHero({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-teal-700 to-emerald-700 hover:brightness-105 shadow-sm transition-all"
                 >
-                  Read Free on Gutenberg &rarr;
+                  Open reader &rarr;
                 </a>
               </div>
             </motion.div>

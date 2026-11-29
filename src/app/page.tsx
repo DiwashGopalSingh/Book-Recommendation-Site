@@ -1,8 +1,9 @@
 'use client';
 
+import type { GenreShelfData } from '@/components/library/shelfData';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Navbar, CoverflowHero, ShelfSection, ALL_GENRE_SHELVES, PersonalizedRecommendationsSection } from '@/components/library';
+import { Navbar, CoverflowHero, ShelfSection, type FeaturedBook, PersonalizedRecommendationsSection } from '@/components/library';
 import { AuthTabs, PreferencesOnboardingModal } from '@/components/auth';
 import {
   loadCurrentUser,
@@ -25,6 +26,27 @@ import {
 export default function CommunityLibraryPage() {
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [genreShelves, setGenreShelves] = useState<GenreShelfData[]>([]);
+  const [featuredBooks, setFeaturedBooks] = useState<FeaturedBook[]>([]);
+  const [catalogError, setCatalogError] = useState(false);
+  useEffect(() => {
+    if (!currentUser) return;
+    const controller = new AbortController();
+    async function loadCatalog() {
+      setCatalogError(false);
+      try {
+        const response = await fetch('/api/genres', { signal: controller.signal });
+        if (!response.ok) throw new Error('Catalog unavailable');
+        const data = await response.json();
+        setGenreShelves(data.shelves);
+        setFeaturedBooks(data.featuredBooks);
+      } catch {
+        if (!controller.signal.aborted) setCatalogError(true);
+      }
+    }
+    void loadCatalog();
+    return () => controller.abort();
+  }, [currentUser]);
   const [authChecked, setAuthChecked] = useState(false);
   const [savedBooks, setSavedBooks] = useState<string[]>([]);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -293,7 +315,7 @@ export default function CommunityLibraryPage() {
   const userPreferredGenres = currentUser?.preferences?.genres || [];
 
   // Reorder shelves so user's preferred genres appear at the top
-  const sortedShelves = [...ALL_GENRE_SHELVES].sort((a, b) => {
+  const sortedShelves = [...genreShelves].sort((a, b) => {
     const aMatch = userPreferredGenres.includes(a.slug);
     const bMatch = userPreferredGenres.includes(b.slug);
     if (aMatch && !bMatch) return -1;
@@ -304,9 +326,9 @@ export default function CommunityLibraryPage() {
   const displayedShelves =
     activeGenreFilter === 'all'
       ? sortedShelves
-      : ALL_GENRE_SHELVES.filter((shelf) => shelf.slug === activeGenreFilter);
+      : genreShelves.filter((shelf) => shelf.slug === activeGenreFilter);
 
-  const totalCatalogBooks = ALL_GENRE_SHELVES.reduce((acc, s) => acc + s.books.length, 0);
+  const totalCatalogBooks = genreShelves.reduce((acc, s) => acc + s.books.length, 0);
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#1C1917] transition-colors selection:bg-teal-200">
@@ -326,10 +348,11 @@ export default function CommunityLibraryPage() {
 
       {/* Hero Section: 3D Coverflow Rack Carousel */}
       <section id="featured-hero" className="w-full bg-[#FAF7F2]">
-        <CoverflowHero
+        {catalogError && <p role="alert">Could not load the book catalog. Please refresh to try again.</p>}
+        {featuredBooks.length > 0 && <CoverflowHero books={featuredBooks}
           onBookShelfToggle={handleShelfToggle}
           savedBooks={savedBooks}
-        />
+        />}
       </section>
 
       {/* Stage B: Personalized RecSys Section Based on User Shelves & Preferences */}
@@ -383,7 +406,7 @@ export default function CommunityLibraryPage() {
               All Genres ({totalCatalogBooks})
             </button>
 
-            {ALL_GENRE_SHELVES.map((shelf) => {
+            {genreShelves.map((shelf) => {
               const isPreferred = userPreferredGenres.includes(shelf.slug);
               const isActive = activeGenreFilter === shelf.slug;
               return (
@@ -445,7 +468,7 @@ export default function CommunityLibraryPage() {
                 Padhante Community Library
               </p>
               <p className="text-xs text-stone-500">
-                500 public domain volumes curated and arranged across 10 literary genres. 100% tracker-free.
+                {totalCatalogBooks} books across {genreShelves.length} genres. 100% tracker-free.
               </p>
             </div>
           </div>

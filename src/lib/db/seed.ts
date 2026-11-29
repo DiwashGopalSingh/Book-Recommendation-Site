@@ -1,269 +1,85 @@
-import {
-  getDatabase,
-  works,
-  editions,
-  authors,
-  workAuthors,
-  subjects,
-  workSubjects,
-  curatedLists,
-  curatedListItems,
-  externalIds,
-} from "./index";
+import { sql } from "drizzle-orm";
+import { getDatabase, works, editions, authors, workAuthors, subjects, workSubjects, curatedLists, curatedListItems, externalIds } from "./index";
 import { runMigrations } from "./migrate";
-import { eq } from "drizzle-orm";
-import { ALL_500_BOOKS, CATALOG_GENRES, CatalogBook } from "../catalog/books-500";
+import books from "../catalog/books-500.json";
+import { CATALOG_GENRES } from "../catalog/books-500";
 
-function slugifyKey(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
+const subjectKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 export async function runSeed() {
   const db = await getDatabase();
-  console.log("\n=======================================================");
-  console.log(" Seeding 500 Authentic Books across 10 Distinct Genres ");
-  console.log("=======================================================\n");
+  await db.transaction(async tx => {
+    // Serialize first-time initialization and record completion in the same transaction as the books.
+    await tx.execute(sql`lock table works in share row exclusive mode`);
+    await tx.execute(sql`create table if not exists drizzle.catalog_seeds (name text primary key)`);
+    const marker = await tx.execute(sql`insert into drizzle.catalog_seeds values ('books-500-v1')
+      on conflict do nothing returning name`);
+    // Drivers return either a row list (Postgres.js) or a result with rows (PGlite).
+    const rows = Array.isArray(marker) ? marker : (marker as { rows: unknown[] }).rows;
+    if (!rows.length) return;
 
-  // 1. Create / Upsert Curated Lists for all 10 genres
-  const listIdMap = new Map<string, string>();
-  for (const genre of CATALOG_GENRES) {
-    const existing = await db
-      .select({ id: curatedLists.id })
-      .from(curatedLists)
-      .where(eq(curatedLists.slug, genre.slug))
-      .limit(1);
-
-    if (existing.length > 0) {
-      listIdMap.set(genre.slug, existing[0].id);
-    } else {
-      const [inserted] = await db
-        .insert(curatedLists)
-        .values({
-          slug: genre.slug,
-          title: genre.name,
-          description: genre.subtitle,
-          audienceLevel: "all",
-          language: "en",
-          status: "published",
-        })
-        .returning({ id: curatedLists.id });
-      listIdMap.set(genre.slug, inserted.id);
-    }
-  }
-  console.log(`✓ Ensured ${CATALOG_GENRES.length} curated genre shelves exist in database.`);
-
-  // 2. Cache / Upsert Authors in Bulk
-  const authorMap = new Map<string, string>();
-  const existingAuthors = await db.select({ id: authors.id, slug: authors.slug }).from(authors);
-  for (const a of existingAuthors) {
-    authorMap.set(a.slug, a.id);
-  }
-
-  // Find unique authors in the 500 books
-  const uniqueAuthors = new Map<string, { name: string; slug: string; bio: string }>();
-  for (const b of ALL_500_BOOKS) {
-    if (!authorMap.has(b.authorSlug) && !uniqueAuthors.has(b.authorSlug)) {
-      uniqueAuthors.set(b.authorSlug, {
-        name: b.authorName,
-        slug: b.authorSlug,
-        bio: b.authorBio,
-      });
-    }
-  }
-
-  for (const [slug, data] of uniqueAuthors.entries()) {
-    const [inserted] = await db
-      .insert(authors)
-      .values({
-        name: data.name,
-        slug: data.slug,
-        bio: data.bio,
-        bioSource: "Community Literary Encyclopedia",
-      })
-      .returning({ id: authors.id });
-    authorMap.set(slug, inserted.id);
-  }
-  console.log(`✓ Ensured ${authorMap.size} authors loaded in memory.`);
-
-  // 3. Cache / Upsert Subjects in Bulk
-  const subjectMap = new Map<string, string>();
-  const existingSubjs = await db.select({ id: subjects.id, key: subjects.normalizedKey }).from(subjects);
-  for (const s of existingSubjs) {
-    subjectMap.set(s.key, s.id);
-  }
-
-  const allSubjectNames = new Set<string>();
-  for (const b of ALL_500_BOOKS) {
-    for (const s of b.subjects) {
-      allSubjectNames.add(s);
-    }
-    allSubjectNames.add(b.genre);
-  }
-
-  for (const sName of allSubjectNames) {
-    const key = slugifyKey(sName);
-    if (!key) continue;
-    if (!subjectMap.has(key)) {
-      const [inserted] = await db
-        .insert(subjects)
-        .values({
-          name: sName,
-          language: "en",
-          normalizedKey: key,
-        })
-        .returning({ id: subjects.id });
-      subjectMap.set(key, inserted.id);
-    }
-  }
-  console.log(`✓ Ensured ${subjectMap.size} subjects/genres cached.`);
-
-  // 4. Cache existing works to prevent duplicates
-  const existingWorks = await db.select({ id: works.id, slug: works.slug }).from(works);
-  const workMap = new Map<string, string>();
-  for (const w of existingWorks) {
-    workMap.set(w.slug, w.id);
-  }
-
-  // 5. Insert Books, Editions, Links, and Curated Items
-  let seededCount = 0;
-  let genrePositionMap = new Map<string, number>();
-
-  for (const book of ALL_500_BOOKS) {
-    let workId = workMap.get(book.slug);
-
-    if (!workId) {
-      const [newWork] = await db
-        .insert(works)
-        .values({
-          slug: book.slug,
-          title: book.title,
-          subtitle: book.subtitle,
-          originalLanguage: book.language,
-          firstPublishYear: book.year,
-          description: book.description,
-          audienceLevel: book.audienceLevel,
-          qualityScore: 1.0,
-          status: "published",
-        })
-        .returning({ id: works.id });
-      workId = newWork.id;
-      workMap.set(book.slug, workId);
-
-      // Work-Author junction
-      const authorId = authorMap.get(book.authorSlug);
-      if (authorId) {
-        try {
-          await db
-            .insert(workAuthors)
-            .values({
-              workId,
-              authorId,
-              role: "author",
-              position: 0,
-            })
-            .onConflictDoNothing();
-        } catch (_) {}
+    await tx.insert(curatedLists).values(CATALOG_GENRES.map(g => ({
+      slug: g.slug, title: g.name, description: g.subtitle,
+    }))).onConflictDoNothing();
+    const authorValues = new Map(books.map(b => [b.authorSlug, {
+      slug: b.authorSlug, name: b.authorName, bio: b.authorBio, bioSource: "Community Literary Encyclopedia",
+    }]));
+    await tx.insert(authors).values([...authorValues.values()]).onConflictDoNothing();
+    const subjectValues = new Map<string, typeof subjects.$inferInsert>();
+    for (const book of books) {
+      for (const name of [...book.subjects, book.genre]) {
+        const normalizedKey = subjectKey(name);
+        if (normalizedKey) subjectValues.set(normalizedKey, { name, normalizedKey });
       }
-
-      // Work-Subjects junctions
-      for (const sName of [...book.subjects, book.genre]) {
-        const key = slugifyKey(sName);
-        const subjId = subjectMap.get(key);
-        if (subjId) {
-          try {
-            await db
-              .insert(workSubjects)
-              .values({
-                workId,
-                subjectId: subjId,
-              })
-              .onConflictDoNothing();
-          } catch (_) {}
-        }
-      }
-
-      // Edition (Cover & Pages)
-      await db.insert(editions).values({
-        workId,
-        pageCount: book.pages,
-        format: "paperback",
-        coverUrl: book.coverUrl,
-        coverSource: "openlibrary_archive",
-        coverAttribution: "Public Domain / Open Library",
-        language: "en",
-      });
-
-      // External IDs
-      if (book.gutenbergId) {
-        try {
-          await db
-            .insert(externalIds)
-            .values({
-              entityType: "work",
-              entityId: workId,
-              source: "gutenberg",
-              externalId: book.gutenbergId,
-              termsNote: "Public Domain worldwide; free redistribution under Gutenberg License",
-            })
-            .onConflictDoNothing();
-        } catch (_) {}
-      }
-
-      if (book.openLibraryWorkId) {
-        try {
-          await db
-            .insert(externalIds)
-            .values({
-              entityType: "work",
-              entityId: workId,
-              source: "openlibrary",
-              externalId: book.openLibraryWorkId,
-              termsNote: "CC0 / Open Library Metadata",
-            })
-            .onConflictDoNothing();
-        } catch (_) {}
-      }
-
-      seededCount++;
     }
+    await tx.insert(subjects).values([...subjectValues.values()]).onConflictDoNothing();
+    await tx.insert(works).values(books.map(b => ({
+      slug: b.slug, title: b.title, subtitle: b.subtitle, originalLanguage: b.language,
+      firstPublishYear: b.year, description: b.description, audienceLevel: b.audienceLevel as typeof works.$inferSelect.audienceLevel,
+    }))).onConflictDoNothing();
 
-    // Attach to curated list corresponding to its genre
-    const targetListId = listIdMap.get(book.genreSlug);
-    if (targetListId) {
-      const currentPos = genrePositionMap.get(book.genreSlug) || 0;
-      genrePositionMap.set(book.genreSlug, currentPos + 1);
-
-      try {
-        await db
-          .insert(curatedListItems)
-          .values({
-            listId: targetListId,
-            workId,
-            position: currentPos,
-            note: book.curatorNote,
-          });
-      } catch (_) {}
+    const workIds = new Map((await tx.select({id: works.id, slug: works.slug}).from(works)).map(w => [w.slug,w.id]));
+    const authorIds = new Map((await tx.select({id: authors.id, slug: authors.slug}).from(authors)).map(a => [a.slug,a.id]));
+    const subjectIds = new Map((await tx.select({id: subjects.id, key: subjects.normalizedKey}).from(subjects)).map(s => [s.key,s.id]));
+    const listIds = new Map((await tx.select({id: curatedLists.id, slug: curatedLists.slug}).from(curatedLists)).map(l => [l.slug,l.id]));
+    const hasEdition = new Set((await tx.select({id: editions.workId}).from(editions)).map(e => e.id));
+    const hasMembership = new Set((await tx.select({work: curatedListItems.workId, list: curatedListItems.listId}).from(curatedListItems)).map(i => i.work + "/" + i.list));
+    const editionRows: (typeof editions.$inferInsert)[] = [];
+    const listRows: (typeof curatedListItems.$inferInsert)[] = [];
+    const authorLinks: (typeof workAuthors.$inferInsert)[] = [];
+    const subjectLinks: (typeof workSubjects.$inferInsert)[] = [];
+    const identifiers: (typeof externalIds.$inferInsert)[] = [];
+    const positions = new Map<string,number>();
+    for (const b of books) {
+      const workId = workIds.get(b.slug)!;
+      const listId = listIds.get(b.genreSlug)!;
+      const position = positions.get(listId) ?? 0;
+      positions.set(listId, position + 1);
+      if (!hasMembership.has(workId + "/" + listId)) listRows.push({workId, listId, position, note: b.curatorNote});
+      if (!hasEdition.has(workId)) editionRows.push({workId, pageCount: b.pages, coverUrl: b.coverUrl, language: b.language,
+        coverSource: "openlibrary_archive", coverAttribution: "Public Domain / Open Library"});
+      authorLinks.push({workId, authorId: authorIds.get(b.authorSlug)!});
+      for (const name of new Set([...b.subjects, b.genre])) {
+        const subjectId = subjectIds.get(subjectKey(name));
+        if (subjectId) subjectLinks.push({workId, subjectId});
+      }
+      for (const [source, externalId] of [["gutenberg", b.gutenbergId], ["openlibrary", b.openLibraryWorkId]]) {
+        if (externalId && source) identifiers.push({entityType: "work", entityId: workId, source, externalId});
+      }
     }
-  }
-
-  const totalWorksInDb = (await db.select({ id: works.id }).from(works)).length;
-  console.log(`\n✓ Seed completed! Inserted ${seededCount} new works.`);
-  console.log(`✓ Total works in database: ${totalWorksInDb}`);
-  console.log(`✓ All works arranged into their 10 respective genre curated shelves!`);
+    if (editionRows.length) await tx.insert(editions).values(editionRows);
+    if (listRows.length) await tx.insert(curatedListItems).values(listRows);
+    await tx.insert(workAuthors).values(authorLinks).onConflictDoNothing();
+    await tx.insert(workSubjects).values(subjectLinks).onConflictDoNothing();
+    if (identifiers.length) await tx.insert(externalIds).values(identifiers).onConflictDoNothing();
+  });
 }
 
-// Run if called directly
-if (require.main === module || process.argv[1]?.includes("seed")) {
-  (async () => {
-    await runMigrations();
-    await runSeed();
-    console.log("\nDatabase initialized and seeded with 500 books successfully!");
+if (require.main === module) {
+  // Match the environment files Next.js will use to serve this catalog.
+  require("@next/env").loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production" && !process.env.VERCEL);
+  runMigrations().then(runSeed).then(() => {
+    console.log("Catalog database ready.");
     process.exit(0);
-  })().catch((err) => {
-    console.error("Seed error:", err);
-    process.exit(1);
-  });
+  }).catch(error => { console.error(error); process.exit(1); });
 }

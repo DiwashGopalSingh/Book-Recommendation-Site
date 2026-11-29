@@ -1,5 +1,5 @@
 import { getDatabase, works, editions, authors, workAuthors, subjects, workSubjects, curatedLists, curatedListItems } from "../db";
-import { eq, asc, desc } from "drizzle-orm";
+import { eq, asc, and } from "drizzle-orm";
 
 export interface BookDetail {
   id: string;
@@ -111,107 +111,37 @@ export async function getCuratedListWithBooks(slug: string) {
  * Get individual book detail by slug
  */
 export async function getBookBySlug(slug: string) {
-  try {
-    const db = await getDatabase();
-    const workList = await db
-      .select()
-      .from(works)
-      .where(eq(works.slug, slug))
-      .limit(1);
+  const db = await getDatabase();
+  const [work] = await db.select().from(works).where(and(eq(works.slug, slug), eq(works.status, "published")));
+  if (!work) return null;
 
-    if (workList.length === 0) {
-      const { ALL_500_BOOKS } = await import("./books-500");
-      const fallback = ALL_500_BOOKS.find((b) => b.slug === slug);
-      if (!fallback) return null;
-      return {
-        work: {
-          id: fallback.slug,
-          slug: fallback.slug,
-          title: fallback.title,
-          subtitle: fallback.subtitle || null,
-          firstPublishYear: fallback.year,
-          description: fallback.description,
-          audienceLevel: fallback.audienceLevel,
-        } as any,
-        author: {
-          name: fallback.authorName,
-          slug: fallback.authorSlug,
-          bio: fallback.authorBio,
-        },
-        editions: [
-          {
-            coverUrl: fallback.coverUrl,
-            pageCount: fallback.pages,
-            format: "Paperback",
-          },
-        ] as any,
-        subjects: fallback.subjects,
-      };
-    }
-    const work = workList[0];
+  const authorRes = await db
+    .select({
+      name: authors.name,
+      slug: authors.slug,
+      bio: authors.bio,
+    })
+    .from(workAuthors)
+    .innerJoin(authors, eq(workAuthors.authorId, authors.id))
+    .where(and(eq(workAuthors.workId, work.id), eq(workAuthors.role, "author")))
+    .orderBy(asc(workAuthors.position), asc(workAuthors.authorId))
+    .limit(1);
 
-    const authorRes = await db
-      .select({
-        name: authors.name,
-        slug: authors.slug,
-        bio: authors.bio,
-      })
-      .from(workAuthors)
-      .innerJoin(authors, eq(workAuthors.authorId, authors.id))
-      .where(eq(workAuthors.workId, work.id))
-      .limit(1);
+  const editionList = await db
+    .select()
+    .from(editions)
+    .where(eq(editions.workId, work.id)).orderBy(asc(editions.createdAt), asc(editions.id));
 
-    const editionList = await db
-      .select()
-      .from(editions)
-      .where(eq(editions.workId, work.id));
+  const subjectRes = await db
+    .select({ name: subjects.name })
+    .from(workSubjects)
+    .innerJoin(subjects, eq(workSubjects.subjectId, subjects.id))
+    .where(eq(workSubjects.workId, work.id));
 
-    const subjectRes = await db
-      .select({ name: subjects.name })
-      .from(workSubjects)
-      .innerJoin(subjects, eq(workSubjects.subjectId, subjects.id))
-      .where(eq(workSubjects.workId, work.id));
-
-    return {
-      work,
-      author: authorRes[0] || null,
-      editions: editionList,
-      subjects: subjectRes.map((s) => s.name),
-    };
-  } catch (error) {
-    console.warn("DB query failed, falling back to static catalog for slug:", slug);
-    try {
-      const { ALL_500_BOOKS } = await import("./books-500");
-      const fallback = ALL_500_BOOKS.find((b) => b.slug === slug);
-      if (fallback) {
-        return {
-          work: {
-            id: fallback.slug,
-            slug: fallback.slug,
-            title: fallback.title,
-            subtitle: fallback.subtitle || null,
-            firstPublishYear: fallback.year,
-            description: fallback.description,
-            audienceLevel: fallback.audienceLevel,
-          } as any,
-          author: {
-            name: fallback.authorName,
-            slug: fallback.authorSlug,
-            bio: fallback.authorBio,
-          },
-          editions: [
-            {
-              coverUrl: fallback.coverUrl,
-              pageCount: fallback.pages,
-              format: "Paperback",
-            },
-          ] as any,
-          subjects: fallback.subjects,
-        };
-      }
-    } catch (fallbackErr) {
-      console.error("Static catalog fallback failed:", fallbackErr);
-    }
-    return null;
-  }
+  return {
+    work,
+    author: authorRes[0] || null,
+    editions: editionList,
+    subjects: subjectRes.map((s) => s.name),
+  };
 }

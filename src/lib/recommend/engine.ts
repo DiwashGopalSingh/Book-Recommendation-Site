@@ -1,6 +1,4 @@
 import similaritiesData from "@/lib/catalog/book-similarities.json";
-import { ALL_500_BOOKS } from "@/lib/catalog/books-500";
-
 import type { DiscoveryBook } from "@/lib/catalog/discovery";
 
 export interface SimilarBookMatch {
@@ -25,24 +23,24 @@ export interface RecommendationResponse {
   recommendations: (SimilarBookMatch & { sourceShelvedTitle?: string })[];
 }
 
-const builtInSlugs = new Set(ALL_500_BOOKS.map(book => book.slug));
-const typedSimilarities: Record<string, SimilarBookMatch[]> = similaritiesData as any;
 
-export function getSimilarBooks(slug: string, limit = 8, catalog: DiscoveryBook[] = ALL_500_BOOKS): SimilarBookMatch[] {
-  const precomputed = typedSimilarities[slug] ?? [];
+const similarityWeights = new Map<string, { slug: string; score: number }[]>(Object.entries(similaritiesData));
+
+export function getSimilarBooks(slug: string, limit = 8, catalog: DiscoveryBook[]): SimilarBookMatch[] {
+  const precomputed = similarityWeights.get(slug) ?? [];
   const target = catalog.find(b => b.slug === slug);
   if (!target) return [];
 
   const targetSubjects = new Set(target.subjects.map((s) => s.toLowerCase()));
 
-  const candidates = precomputed.length ? catalog.filter(book => !builtInSlugs.has(book.slug)) : catalog;
-  const scored = candidates
+  const weights = new Map(precomputed.map(match => [match.slug, match.score]));
+  const scored = catalog
     .filter((b) => b.slug !== slug)
     .map((candidate) => {
       const shared = candidate.subjects.filter((s) => targetSubjects.has(s.toLowerCase()));
       const authorMatch = target.authorSlug && candidate.authorSlug === target.authorSlug ? 1 : 0;
       const genreMatch = target.genreSlug && candidate.genreSlug === target.genreSlug ? 1 : 0;
-      const score = (shared.length * 2 + genreMatch * 2 + authorMatch * 3) / 10;
+      const score = weights.get(candidate.slug) ?? (shared.length * 2 + genreMatch * 2 + authorMatch * 3) / 10;
       
       let reason = genreMatch ? `Shared genre in ${candidate.genreBadge}` : "Related library title";
       if (authorMatch) reason = `Same author (${candidate.authorName})`;
@@ -66,7 +64,7 @@ export function getSimilarBooks(slug: string, limit = 8, catalog: DiscoveryBook[
     })
     .filter(match => match.score > 0);
 
-  return [...precomputed, ...scored].sort((a, b) => b.score - a.score).slice(0, limit);
+  return scored.sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
 /**
@@ -86,8 +84,8 @@ export interface UserPreferencesInput {
 export function getPersonalizedRecommendations(
   shelvedSlugs: string[] = [],
   limit = 8,
-  preferences?: UserPreferencesInput,
-  catalog: DiscoveryBook[] = ALL_500_BOOKS
+  preferences: UserPreferencesInput | undefined,
+  catalog: DiscoveryBook[]
 ): RecommendationResponse {
   const hasShelved = Array.isArray(shelvedSlugs) && shelvedSlugs.length > 0;
   const hasPreferences = Boolean(
@@ -112,6 +110,8 @@ export function getPersonalizedRecommendations(
     const coldStartBooks: SimilarBookMatch[] = coldStartSlugs
       .map((slug) => catalog.find((b) => b.slug === slug))
       .filter((b): b is DiscoveryBook => Boolean(b))
+      .concat(catalog.filter(book => !coldStartSlugs.includes(book.slug)))
+      .slice(0, limit)
       .map((b) => ({
         slug: b.slug,
         title: b.title,
@@ -220,7 +220,7 @@ export function getPersonalizedRecommendations(
     let highestPairSim = 0;
 
     for (const userB of userBooks) {
-      const neighbors = typedSimilarities[userB.slug] || [];
+      const neighbors = similarityWeights.get(userB.slug) || [];
       const match = neighbors.find((n) => n.slug === candidate.slug);
       if (match && match.score > highestPairSim) {
         highestPairSim = match.score;

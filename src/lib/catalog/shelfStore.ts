@@ -1,18 +1,18 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDatabase, userBooks, works } from "@/lib/db";
-import { ALL_500_BOOKS } from "./books-500";
+import { getDiscoveryBooks, type DiscoveryBook } from "./discovery";
 
 type ShelfRow = typeof userBooks.$inferSelect;
-const catalog = new Map(ALL_500_BOOKS.map(book => [book.slug, book]));
+
 const isWorkId = (key: string) => /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(key);
 const matchesWork = (key: string) => isWorkId(key) ? eq(works.id, key) : eq(works.slug, key);
 
-function formatItem(row: ShelfRow, work: { slug: string; title: string }) {
-  const book = catalog.get(work.slug);
+function formatItem(row: ShelfRow, work: DiscoveryBook) {
+
   return {
     id: row.id, workId: row.workId, slug: work.slug, title: work.title,
-    authorName: book?.authorName ?? "Unknown Author", coverUrl: book?.coverUrl ?? "/books/moby-dick.jpg",
-    genreBadge: book?.genreBadge ?? "Classic", genreSlug: book?.genreSlug ?? "classics",
+    authorName: work.authorName, coverUrl: work.coverUrl,
+    genreBadge: work.genreBadge, genreSlug: work.genreSlug,
     status: row.status, rating: row.rating, privateNote: row.privateNote ?? undefined,
     addedAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(),
   };
@@ -22,11 +22,17 @@ export type ShelvedBookItem = ReturnType<typeof formatItem>;
 
 export async function getAllShelvedBooks(userId: string, key?: string) {
   const db = await getDatabase();
-  const rows = await db.select({ entry: userBooks, slug: works.slug, title: works.title })
+  const rows = await db.select({ entry: userBooks })
     .from(userBooks).innerJoin(works, eq(userBooks.workId, works.id))
     .where(and(eq(userBooks.userId, userId), key ? matchesWork(key) : undefined))
     .orderBy(desc(userBooks.updatedAt));
-  return rows.map(row => formatItem(row.entry, row));
+  if (!rows.length) return [];
+  const books = await getDiscoveryBooks(inArray(works.id, rows.map(row => row.entry.workId)), db);
+  const byId = new Map(books.map(book => [book.id, book]));
+  return rows.flatMap(({ entry }) => {
+    const book = byId.get(entry.workId);
+    return book ? [formatItem(entry, book)] : [];
+  });
 }
 
 export async function mutateShelfItem(userId: string, key: string, changes: {
@@ -34,8 +40,7 @@ export async function mutateShelfItem(userId: string, key: string, changes: {
 }) {
   const db = await getDatabase();
   return db.transaction(async tx => {
-    const [work] = await tx.select({ id: works.id, slug: works.slug, title: works.title })
-      .from(works).where(matchesWork(key));
+    const [work] = await getDiscoveryBooks(matchesWork(key), tx);
     if (!work) return null;
     const removed = changes.status === "remove" || changes.status === null;
     let item: ShelvedBookItem | null = null;

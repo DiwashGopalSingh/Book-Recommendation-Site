@@ -148,34 +148,9 @@ for (let i = 0; i < tfidfVectors.length; i++) {
       (0.35 * tfidfSim + 0.35 * jaccardSim + 0.18 * genreMatch + 0.12 * authorMatch) *
       audienceMultiplier;
 
-    // Determine honest, transparent explanation
-    let reason = '';
-    if (authorMatch === 1.0) {
-      reason = `Same author & shared genre in ${bookA.genreBadge}`;
-    } else if (sharedSubjects.length >= 2) {
-      reason = `Shared subjects: ${sharedSubjects.slice(0, 2).join(', ')}`;
-    } else if (sharedSubjects.length === 1) {
-      reason = `Common theme: ${sharedSubjects[0]}`;
-    } else if (genreMatch === 1.0) {
-      reason = `Genre companion in ${bookA.genreBadge}`;
-    } else {
-      reason = `Thematic resonance & literary style`;
-    }
-
     candidates.push({
       slug: bookB.slug,
-      title: bookB.title,
-      authorName: bookB.authorName,
-      authorSlug: bookB.authorSlug,
-      year: bookB.year,
-      coverUrl: bookB.coverUrl,
-      genreBadge: bookB.genreBadge,
-      genreSlug: bookB.genreSlug,
-      audienceLevel: bookB.audienceLevel,
       score: Math.round(compositeScore * 1000) / 1000,
-      matchPercentage: Math.min(99, Math.max(50, Math.round(compositeScore * 100 + 40))),
-      reason,
-      sharedSubjects,
     });
   }
 

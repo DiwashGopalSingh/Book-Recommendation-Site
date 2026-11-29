@@ -12,7 +12,7 @@ export interface BookItem {
   year: string;
   cover: string;
   badge?: string;
-  audience: 'children' | 'teen' | 'adult' | 'all';
+  audience: 'children' | 'teen' | 'adult' | 'all' | 'unknown';
   rating: number;
   reviewCount: number;
   pages: number;
@@ -29,7 +29,7 @@ export interface ShelfSectionProps {
   savedBooks?: string[];
 }
 
-export { SAMPLE_SHELVES_DATA, ALL_GENRE_SHELVES } from './shelfData';
+
 
 export const BookCard = ({
   book,

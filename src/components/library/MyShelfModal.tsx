@@ -265,7 +265,7 @@ export default function MyShelfModal({
                 No books in this shelf yet
               </h3>
               <p className="text-xs text-stone-600 max-w-sm mt-1">
-                Explore our catalog of 500 landmark classics across 10 genres and click &quot;Want to Read&quot; to build your personal library!
+                Explore the catalog and click &quot;Want to Read&quot; to build your personal library!
               </p>
               <button
                 onClick={onClose}

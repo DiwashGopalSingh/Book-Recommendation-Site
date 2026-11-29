@@ -321,7 +321,7 @@ export function Navbar({ onOpenAuth, onOpenPreferences, savedCount }: NavbarProp
         <div className="pt-3 border-t border-[#E5DDD0] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-stone-500">
           <span className="flex items-center gap-1">
             <Layers className="h-3.5 w-3.5 text-teal-700" />
-            <span>500 Classic Books across 10 Genres</span>
+            <span>Browse the library catalog</span>
           </span>
           <button
             type="button"
@@ -366,7 +366,7 @@ export function Navbar({ onOpenAuth, onOpenPreferences, savedCount }: NavbarProp
                   setIsOpen(true);
                 }}
                 onChange={(e) => setNavQuery(e.target.value)}
-                placeholder="Search 500 classics, authors, philosophy, horror..."
+                placeholder="Search classics, authors, philosophy, horror..."
                 className="w-full h-10 pl-10 pr-9 rounded-xl bg-white/95 border border-[#E5DDD0] text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-700/25 focus:border-teal-700 transition-all shadow-xs"
               />
               {loading ? (
@@ -492,7 +492,7 @@ export function Navbar({ onOpenAuth, onOpenPreferences, savedCount }: NavbarProp
                   type="text"
                   value={navQuery}
                   onChange={(e) => setNavQuery(e.target.value)}
-                  placeholder="Search 500 books, authors, genres..."
+                  placeholder="Search books, authors, genres..."
                   className="w-full h-10 pl-9 pr-9 rounded-xl bg-stone-100/90 border border-transparent text-base text-stone-900 placeholder:text-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-teal-700 transition-all"
                   autoFocus
                 />

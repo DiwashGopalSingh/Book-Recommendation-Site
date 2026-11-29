@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import { eq } from "drizzle-orm";
+import { runSeed } from "../src/lib/db/seed";
+import { mutateShelfItem, getAllShelvedBooks } from "../src/lib/catalog/shelfStore";
+import { getBookBySlug } from "../src/lib/catalog/queries";
+import * as genres from "../src/app/api/genres/route";
+import * as read from "../src/app/api/books/[slug]/read/route";
 import { NextRequest } from "next/server";
 import * as schema from "../src/lib/db/schema";
 import { issueSession } from "../src/lib/session";
@@ -21,6 +27,11 @@ async function checkDiscovery() {
     };
 
     const before = await find("q=a&limit=500");
+    assert.equal(before.total, 0);
+    assert.equal(await getBookBySlug("moby-dick"), null);
+    const readerRequest = new NextRequest("http://localhost/api/books/moby-dick/read");
+    const readerParams = { params: Promise.resolve({ slug: "moby-dick" }) };
+    assert.equal((await read.GET(readerRequest, readerParams)).status, 404);
     const [first, second] = await db.insert(schema.works).values([
       { slug: "test-almanac", title: "Test Almanac" },
       { slug: "test-atlas", title: "Test Atlas" },
@@ -63,7 +74,48 @@ async function checkDiscovery() {
     }
     const similar = await recommendations.GET(new NextRequest(url + "?slug=" + first.slug));
     assert.equal((await similar.json()).similar[0].slug, second.slug);
-    console.log("Passed catalog, pagination, single-letter search, and recommendation checks.");
+    await runSeed();
+    const workCount = await db.$count(schema.works);
+    assert.equal(workCount, 503); // 500 seed slugs, plus three test-only works
+    assert.equal(await db.$count(schema.editions), 500);
+    assert.equal(await db.$count(schema.curatedListItems), 500);
+    const book = (await getBookBySlug("moby-dick"))?.work;
+    assert.ok(book);
+    const freshBook = (await getBookBySlug("dracula"))?.work;
+    assert.ok(freshBook);
+    assert.equal((await mutateShelfItem(reader.id, freshBook.slug, { status: "reading" }))?.item?.workId, freshBook.id);
+    const saved = await mutateShelfItem(reader.id, book.slug, { status: "want_to_read" });
+    assert.equal(saved?.item?.workId, book.id);
+    await db.update(schema.works).set({ title: "Catalog edit" }).where(eq(schema.works.id, book.id));
+    await runSeed();
+    assert.equal(await db.$count(schema.works), workCount);
+    assert.equal(await db.$count(schema.editions), 500);
+    assert.equal(await db.$count(schema.curatedListItems), 500);
+    assert.equal((await find("q=Catalog%20edit")).books[0].slug, book.slug);
+    assert.equal((await getAllShelvedBooks(reader.id, book.id))[0].title, "Catalog edit");
+    const shelves = await (await genres.GET()).json();
+    assert.equal(shelves.totalBooks, 502);
+    assert.ok(shelves.shelves.some((s: { books: { title: string }[] }) => s.books.some(b => b.title === "Catalog edit")));
+    const originalFetch = globalThis.fetch;
+    let fetchedUrl = "";
+    globalThis.fetch = async input => {
+      fetchedUrl = String(input);
+      return new Response("The opening paragraph. ".repeat(40));
+    };
+    try {
+      const response = await read.GET(readerRequest, readerParams);
+      const data = await response.json();
+      assert.equal(response.status, 200);
+      assert.equal(data.book.title, "Catalog edit");
+      assert.equal(data.source, "gutenberg");
+      assert.ok(fetchedUrl.includes("/2701/"));
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+    await db.update(schema.works).set({ status: "hidden" }).where(eq(schema.works.id, book.id));
+    assert.equal((await read.GET(readerRequest, readerParams)).status, 404);
+    assert.equal(await mutateShelfItem(reader.id, book.slug, { status: "read" }), null);
+    console.log("Passed seed, repeat seed, shelf, reader visibility, catalog, pagination, single-letter search, and recommendation checks.");
   } finally {
     await client.close();
   }

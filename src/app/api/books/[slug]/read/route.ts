@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ALL_500_BOOKS } from "@/lib/catalog/books-500";
-import { getBookBySlug } from "@/lib/catalog/queries";
+import { getDiscoveryBooks } from "@/lib/catalog/discovery";
+import { getDatabase, works, externalIds } from "@/lib/db";
+import { and, eq } from "drizzle-orm";
+
 
 interface ReaderChapter {
   id: number;
@@ -30,7 +32,7 @@ interface ReaderResponse {
 }
 
 // In-memory cache for parsed books
-const cache = new Map<string, ReaderResponse>();
+const cache = new Map<string, ReaderChapter[]>();
 
 function cleanGutenbergText(raw: string): string {
   // Strip start boilerplate
@@ -132,59 +134,26 @@ export async function GET(
 ) {
   const { slug } = await params;
 
-  // Check cache first
-  if (cache.has(slug)) {
-    return NextResponse.json(cache.get(slug));
-  }
-
-  // Find book from 500 catalog or DB
-  const catalogBook = ALL_500_BOOKS.find((b) => b.slug === slug);
-  let dbBook = null;
-
-  try {
-    const fetched = catalogBook ? null : await getBookBySlug(slug);
-    if (fetched) {
-      dbBook = fetched;
-    }
-  } catch {
-    // Ignore db error, use catalogBook
-  }
-
-  if (!catalogBook && !dbBook) {
-    return NextResponse.json({ error: "Book not found" }, { status: 404 });
-  }
-
-  const title = catalogBook?.title || dbBook?.work.title || "Unknown Title";
-  const authorName = catalogBook?.authorName || dbBook?.author?.name || "Unknown Author";
-  const authorBio = catalogBook?.authorBio || dbBook?.author?.bio || "";
-  const coverUrl = catalogBook?.coverUrl || dbBook?.editions[0]?.coverUrl || "/books/the_odyssey.jpg";
-  const year = catalogBook?.year || dbBook?.work.firstPublishYear || 1900;
-  const pages = catalogBook?.pages || dbBook?.editions[0]?.pageCount || 280;
-  const genre = catalogBook?.genre || "Classic Literature";
-  const audienceLevel = catalogBook?.audienceLevel || dbBook?.work.audienceLevel || "all";
-  const curatorNote = catalogBook?.curatorNote || "";
-  const description = catalogBook?.description || dbBook?.work.description || "";
-  const gutenbergId = catalogBook?.gutenbergId;
-
+  const db = await getDatabase();
+  const [book] = await getDiscoveryBooks(eq(works.slug, slug), db);
+  if (!book) return NextResponse.json({ error: "Book not found" }, { status: 404 });
+  const [identifier] = await db.select({ value: externalIds.externalId }).from(externalIds)
+    .where(and(eq(externalIds.entityType, "work"), eq(externalIds.entityId, book.id), eq(externalIds.source, "gutenberg")));
+  const gutenbergId = identifier?.value;
+  const { title, description, curatorNote, authorBio } = book;
   const bookMeta = {
-    slug,
-    title,
-    subtitle: catalogBook?.subtitle || dbBook?.work.subtitle || undefined,
-    authorName,
-    authorBio,
-    coverUrl,
-    year,
-    pages,
-    genre,
-    audienceLevel,
-    curatorNote,
-    description,
+    slug, title, description, curatorNote, authorBio, subtitle: book.subtitle, authorName: book.authorName,
+    coverUrl: book.coverUrl, year: book.year ?? 0, pages: book.pages ?? 0,
+    genre: book.genre, audienceLevel: book.audienceLevel,
   };
-
   let chapters: ReaderChapter[] = [];
   let source: "gutenberg" | "curated" = "curated";
 
-  if (gutenbergId) {
+  const cached = gutenbergId && cache.get(gutenbergId);
+  if (cached) {
+    chapters = cached;
+    source = "gutenberg";
+  } else if (gutenbergId) {
     try {
       const res = await fetch(`https://www.gutenberg.org/cache/epub/${gutenbergId}/pg${gutenbergId}.txt`, {
         signal: AbortSignal.timeout(6000),
@@ -229,7 +198,7 @@ export async function GET(
   };
 
   // Cache in-memory
-  if (source === "gutenberg") cache.set(slug, responseData);
+  if (source === "gutenberg" && gutenbergId && !cached) cache.set(gutenbergId, chapters);
 
   return NextResponse.json(responseData, { headers: { "Cache-Control": "no-store" } });
 }

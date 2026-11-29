@@ -201,7 +201,7 @@ export const CATALOG_GENRES: GenreDefinition[] = ${JSON.stringify(
   2
 )};
 
-export const ALL_500_BOOKS: CatalogBook[] = ${JSON.stringify(allBooks, null, 2)};
+
 `;
 
 const tsPath = path.join(__dirname, '..', 'src', 'lib', 'catalog', 'books-500.ts');

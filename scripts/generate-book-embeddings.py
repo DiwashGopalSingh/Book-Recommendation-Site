@@ -139,35 +139,7 @@ def build_embeddings():
                 0.12 * author_match
             ) * aud_mult
 
-            # Transparent reason string
-            if author_match == 1.0:
-                reason = f"Same author & shared genre in {book_a.get('genreBadge')}"
-            elif len(shared_subjects) >= 2:
-                reason = f"Shared subjects: {', '.join(shared_subjects[:2])}"
-            elif len(shared_subjects) == 1:
-                reason = f"Common theme: {shared_subjects[0]}"
-            elif genre_match == 1.0:
-                reason = f"Genre companion in {book_a.get('genreBadge')}"
-            else:
-                reason = "Thematic resonance & literary style"
-
-            match_pct = min(99, max(50, round(score * 100 + 40)))
-
-            candidates.append({
-                "slug": book_b.get("slug"),
-                "title": book_b.get("title"),
-                "authorName": book_b.get("authorName"),
-                "authorSlug": book_b.get("authorSlug"),
-                "year": book_b.get("year"),
-                "coverUrl": book_b.get("coverUrl"),
-                "genreBadge": book_b.get("genreBadge"),
-                "genreSlug": book_b.get("genreSlug"),
-                "audienceLevel": book_b.get("audienceLevel"),
-                "score": round(score, 3),
-                "matchPercentage": match_pct,
-                "reason": reason,
-                "sharedSubjects": shared_subjects
-            })
+            candidates.append({"slug": book_b["slug"], "score": round(score, 3)})
 
         candidates.sort(key=lambda x: x["score"], reverse=True)
         similarity_map[book_a["slug"]] = candidates[:10]
