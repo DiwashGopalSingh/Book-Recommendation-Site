@@ -37,3 +37,4 @@ yarn-error.log*
 /.pglite_data/
 *.sqlite
 *.db
+/src/lib/catalog/user-shelves-store.json

@@ -1,7 +1,7 @@
 'use client';
 
 import type { GenreShelfData } from '@/components/library/shelfData';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Navbar, CoverflowHero, ShelfSection, type FeaturedBook, PersonalizedRecommendationsSection } from '@/components/library';
 import { AuthTabs, PreferencesOnboardingModal } from '@/components/auth';
@@ -48,7 +48,8 @@ export default function CommunityLibraryPage() {
     return () => controller.abort();
   }, [currentUser]);
   const [authChecked, setAuthChecked] = useState(false);
-  const [savedBooks, setSavedBooks] = useState<string[]>([]);
+  const [shelfStatuses, setShelfStatuses] = useState<Record<string, string>>({});
+  const savedBooks = useMemo(() => Object.keys(shelfStatuses), [shelfStatuses]);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [activeGenreFilter, setActiveGenreFilter] = useState<string>('all');
   const [isPreferencesModalOpen, setIsPreferencesModalOpen] = useState(false);
@@ -85,16 +86,18 @@ export default function CommunityLibraryPage() {
 
   // Load real saved shelves on mount
   useEffect(() => {
-    setSavedBooks([]);
+    setShelfStatuses({});
     if (!currentUser) return;
     let isMounted = true;
+    let latestRequest = 0;
     const fetchShelvedBooks = async () => {
+      const request = ++latestRequest;
       try {
         const res = await fetch('/api/shelves');
         if (res.ok) {
           const data = await res.json();
-          if (isMounted && Array.isArray(data.shelves)) {
-            setSavedBooks(data.shelves.map((book: { slug: string }) => book.slug));
+          if (isMounted && request === latestRequest && Array.isArray(data.shelves)) {
+            setShelfStatuses(Object.fromEntries(data.shelves.map((book: { slug: string; status: string }) => [book.slug, book.status])));
           }
         }
       } catch (err) {
@@ -165,10 +168,7 @@ export default function CommunityLibraryPage() {
     }
   };
 
-  const handleShelfToggle = async (bookId: string) => {
-    const isCurrentlySaved = savedBooks.includes(bookId);
-    const newStatus = isCurrentlySaved ? 'remove' : 'want_to_read';
-
+  const saveShelfStatus = async (bookId: string, newStatus: 'remove' | 'want_to_read' | 'reading') => {
     try {
       const res = await fetch('/api/shelves', {
         method: 'POST',
@@ -178,12 +178,20 @@ export default function CommunityLibraryPage() {
       if (!res.ok) throw new Error('Shelf update failed');
       const data = await res.json();
       window.dispatchEvent(new CustomEvent('shelf-updated', { detail: { count: data.totalShelved } }));
-      setStatusMessage(isCurrentlySaved ? 'Book removed from your private shelf' : 'Book added to your "Want to Read" shelf');
+      const messages = {
+        remove: 'Book removed from your private shelf',
+        want_to_read: 'Book saved to Want to Read',
+        reading: 'Book saved to Reading',
+      };
+      setStatusMessage(messages[newStatus]);
     } catch {
       setStatusMessage('Could not save your shelf change. Please try again.');
     }
     setTimeout(() => setStatusMessage(null), 3000);
   };
+
+  const handleShelfToggle = (bookId: string) =>
+    saveShelfStatus(bookId, savedBooks.includes(bookId) ? 'remove' : 'want_to_read');
 
   // SSR loading skeleton
   if (!authChecked) {
@@ -350,8 +358,8 @@ export default function CommunityLibraryPage() {
       <section id="featured-hero" className="w-full bg-[#FAF7F2]">
         {catalogError && <p role="alert">Could not load the book catalog. Please refresh to try again.</p>}
         {featuredBooks.length > 0 && <CoverflowHero books={featuredBooks}
-          onBookShelfToggle={handleShelfToggle}
-          savedBooks={savedBooks}
+          onSelectShelf={saveShelfStatus}
+          shelfStatuses={shelfStatuses}
         />}
       </section>
 

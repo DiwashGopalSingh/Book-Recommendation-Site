@@ -7,6 +7,7 @@ import { runSeed } from "../src/lib/db/seed";
 import { mutateShelfItem, getAllShelvedBooks } from "../src/lib/catalog/shelfStore";
 import { getBookBySlug } from "../src/lib/catalog/queries";
 import * as genres from "../src/app/api/genres/route";
+import * as shelvesApi from "../src/app/api/shelves/route";
 import * as read from "../src/app/api/books/[slug]/read/route";
 import { NextRequest } from "next/server";
 import * as schema from "../src/lib/db/schema";
@@ -61,6 +62,16 @@ async function checkDiscovery() {
     const [reader] = await db.insert(schema.users).values({ displayName: "Test reader" }).returning();
     await db.insert(schema.userBooks).values({ userId: reader.id, workId: first.id, status: "read" });
     const headers = { cookie: "cl_session=" + await issueSession(reader.id) };
+    const shelfUrl = "http://localhost/api/shelves";
+    for (const status of ["reading", "want_to_read", "reading", "reading"]) {
+      const saved = await shelvesApi.POST(new NextRequest(shelfUrl, {
+        method: "POST", headers, body: JSON.stringify({ slug: second.slug, status }),
+      }));
+      assert.equal(saved.status, 200);
+      const refreshed = await shelvesApi.GET(new NextRequest(shelfUrl + "?slug=" + second.slug, { headers }));
+      assert.equal((await refreshed.json()).entry.status, status);
+    }
+    await mutateShelfItem(reader.id, second.slug, { status: "remove" });
     const url = "http://localhost/api/recommendations";
     for (const response of [
       await recommendations.GET(new NextRequest(url, { headers })),

@@ -2,15 +2,12 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import { FeaturedBookDetails } from './FeaturedBookDetails';
 import { useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   ChevronLeft,
   ChevronRight,
-  Bookmark,
-  BookOpen,
-  Star,
   Sparkles,
   MoveHorizontal,
   Flame,
@@ -34,21 +31,18 @@ export interface FeaturedBook {
 
 interface CoverflowHeroProps {
   books: FeaturedBook[];
-  onSelectShelf?: (bookId: string, shelf: string) => void;
-  onBookShelfToggle?: (bookId: string) => void;
-  savedBooks?: string[];
+  onSelectShelf: (bookId: string, shelf: 'want_to_read' | 'reading') => void;
+  shelfStatuses: Record<string, string>;
 }
 
 export function CoverflowHero({
   books,
   onSelectShelf,
-  onBookShelfToggle,
-  savedBooks = [],
+  shelfStatuses,
 }: CoverflowHeroProps) {
   const router = useRouter();
   const [selectedIndex, setActiveIndex] = useState(Math.min(2, books.length - 1));
   const activeIndex = Math.min(selectedIndex, books.length - 1);
-  const [activeShelf, setActiveShelf] = useState<{ [bookId: string]: string }>({});
 
   // Real-time drag-clicking states
   const [isDragging, setIsDragging] = useState(false);
@@ -106,19 +100,6 @@ export function CoverflowHero({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [books.length]);
-
-  const handleShelfChange = (bookId: string, shelf: string) => {
-    setActiveShelf((prev) => ({
-      ...prev,
-      [bookId]: prev[bookId] === shelf ? '' : shelf,
-    }));
-    if (onSelectShelf) {
-      onSelectShelf(bookId, shelf);
-    }
-    if (onBookShelfToggle) {
-      onBookShelfToggle(bookId);
-    }
-  };
 
   return (
     <section className="relative w-full overflow-hidden bg-[#FAF7F2] py-10 md:py-16 text-stone-900 select-none">
@@ -287,92 +268,8 @@ export function CoverflowHero({
             })}
           </div>
 
-          {/* Under-Rack Caption / Metadata Panel */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentBook.id}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25 }}
-              className="mt-6 w-full max-w-2xl rounded-2xl border border-[#E5DDD0] bg-white/95 p-5 sm:p-6 backdrop-blur-xl shadow-xl text-center text-stone-900"
-            >
-              {/* Reason Tag */}
-              <div className="inline-block text-xs font-bold text-amber-900 bg-amber-100/90 border border-amber-300/80 px-3 py-1 rounded-full mb-2.5 shadow-xs">
-                ★ {currentBook.featuredReason}
-              </div>
-
-              {/* Title & Author */}
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
-                {currentBook.title}
-              </h2>
-              <p className="text-sm font-semibold text-teal-700 mt-1">
-                by {currentBook.author} ({currentBook.year})
-              </p>
-
-              <p className="text-xs sm:text-sm text-stone-600 mt-2.5 line-clamp-2 max-w-lg mx-auto leading-relaxed">
-                {currentBook.description}
-              </p>
-
-              {/* Meta Stats Row */}
-              <div className="mt-4 pt-3 border-t border-[#EAE3D6] flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-stone-500">
-                <div className="flex items-center gap-1">
-                  <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                  <span className="font-bold text-stone-900">{currentBook.rating}</span>
-                  <span>({currentBook.ratingCount} reviews)</span>
-                </div>
-                <div>·</div>
-                <div>{currentBook.pages} pages</div>
-                <div>·</div>
-                <div className="capitalize">{currentBook.genre}</div>
-              </div>
-
-              {/* Action Buttons: Shelves Tracker & Read Free */}
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => handleShelfChange(currentBook.id, 'want_to_read')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    activeShelf[currentBook.id] === 'want_to_read' || savedBooks.includes(currentBook.id)
-                      ? 'bg-teal-700 text-white shadow-sm'
-                      : 'border border-[#DDD5C7] bg-[#F3EDE3] text-stone-800 hover:bg-[#EAE2D6]'
-                  }`}
-                >
-                  <Bookmark className="w-3.5 h-3.5" />
-                  {savedBooks.includes(currentBook.id) ? 'On My Shelf' : 'Want to Read'}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleShelfChange(currentBook.id, 'reading')}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    activeShelf[currentBook.id] === 'reading'
-                      ? 'bg-indigo-700 text-white shadow-sm'
-                      : 'border border-[#DDD5C7] bg-[#F3EDE3] text-stone-800 hover:bg-[#EAE2D6]'
-                  }`}
-                >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  {activeShelf[currentBook.id] === 'reading' ? 'Currently Reading' : 'Reading'}
-                </button>
-
-                <Link
-                  href={`/book/${currentBook.id}`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium text-stone-800 bg-[#F3EDE3] hover:bg-[#EAE2D6] border border-[#DDD5C7] transition-all"
-                >
-                  Book Details
-                </Link>
-
-                <a
-                  href={currentBook.readUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-teal-700 to-emerald-700 hover:brightness-105 shadow-sm transition-all"
-                >
-                  Open reader &rarr;
-                </a>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+          <FeaturedBookDetails currentBook={currentBook} shelf={shelfStatuses[currentBook.id]}
+            onShelfChange={onSelectShelf} />
 
           {/* Dots Indicator */}
           <div className="mt-6 flex items-center gap-1.5 max-w-full overflow-x-auto py-1">
