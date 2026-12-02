@@ -419,3 +419,10 @@ export const readerSessions = pgTable("reader_sessions", {
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
+export const readingPositions = pgTable("reading_positions", {
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  workId: uuid("work_id").notNull().references(() => works.id, { onDelete: "cascade" }),
+  chapter: integer("chapter").notNull(),
+  offsetPercent: real("offset_percent").notNull(),
+  savedAt: timestamp("saved_at", { withTimezone: true }).notNull(),
+}, table => [primaryKey({ columns: [table.userId, table.workId] })]);

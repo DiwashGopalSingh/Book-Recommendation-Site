@@ -22,6 +22,13 @@
       "when": 1795533935439,
       "tag": "0002_correct_catalog_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795533935440,
+      "tag": "0003_reading_positions",
+      "breakpoints": true
     }
   ]
 }

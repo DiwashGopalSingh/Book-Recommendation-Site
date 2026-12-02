@@ -1,5 +1,6 @@
 'use client';
 
+import { ContinueReading } from "@/components/library/ContinueReading";
 import type { GenreShelfData } from '@/components/library/shelfData';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -360,6 +361,8 @@ export default function CommunityLibraryPage() {
           <span>{statusMessage}</span>
         </div>
       )}
+
+      <ContinueReading key={currentUser.email} />
 
       {/* Hero Section: 3D Coverflow Rack Carousel */}
       <section id="featured-hero" className="w-full bg-[#FAF7F2]">

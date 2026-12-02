@@ -7,6 +7,7 @@ import { runSeed } from "../src/lib/db/seed";
 import { mutateShelfItem, getAllShelvedBooks } from "../src/lib/catalog/shelfStore";
 import { getBookBySlug } from "../src/lib/catalog/queries";
 import * as genres from "../src/app/api/genres/route";
+import * as progressApi from "../src/app/api/reading-progress/route";
 import * as shelvesApi from "../src/app/api/shelves/route";
 import * as read from "../src/app/api/books/[slug]/read/route";
 import { NextRequest } from "next/server";
@@ -62,6 +63,19 @@ async function checkDiscovery() {
     const [reader] = await db.insert(schema.users).values({ displayName: "Test reader" }).returning();
     await db.insert(schema.userBooks).values({ userId: reader.id, workId: first.id, status: "read" });
     const headers = { cookie: "cl_session=" + await issueSession(reader.id) };
+    const progressUrl = "http://localhost/api/reading-progress";
+    const progressRequest = (chapter: number, savedAt: number) => new NextRequest(progressUrl, {
+      method: "POST", headers, body: JSON.stringify({ slug: first.slug, chapter, offsetPercent: 42, savedAt }),
+    });
+    const timestamp = Date.now();
+    assert.equal((await progressApi.GET(new NextRequest(progressUrl))).status, 401);
+    assert.equal((await progressApi.POST(progressRequest(2, timestamp))).status, 200);
+    assert.equal((await progressApi.POST(progressRequest(1, timestamp - 1000))).status, 200);
+    assert.equal((await progressApi.POST(progressRequest(-1, timestamp))).status, 400);
+    for (const url of [progressUrl, progressUrl + "?slug=" + first.slug]) {
+      const result = await (await progressApi.GET(new NextRequest(url, { headers }))).json();
+      assert.deepEqual(result.items, [{ slug: first.slug, title: first.title, chapter: 2, offsetPercent: 42 }]);
+    }
     const shelfUrl = "http://localhost/api/shelves";
     for (const status of ["reading", "want_to_read", "reading", "reading"]) {
       const saved = await shelvesApi.POST(new NextRequest(shelfUrl, {

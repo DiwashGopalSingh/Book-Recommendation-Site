@@ -1,5 +1,6 @@
 import { getDiscoveryBooks } from "@/lib/catalog/discovery";
 import { notFound } from "next/navigation";
+import { ContinueReading } from "@/components/library/ContinueReading";
 import Link from "next/link";
 import { getBookBySlug } from "@/lib/catalog/queries";
 import { getSimilarBooks } from "@/lib/recommend/engine";
@@ -63,6 +64,7 @@ export default async function BookDetailPage({ params }: BookPageProps) {
 
             {/* Interactive Shelf Actions (Client Component) */}
             <div className="w-full max-w-[280px] mt-6">
+              <ContinueReading slug={slug} />
               <BookDetailClientActions workId={work.id} workSlug={work.slug} />
             </div>
 

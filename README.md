@@ -33,6 +33,8 @@ GitHub Actions runs installation, type checking, tests, and a production build f
 
 Published works in PostgreSQL supply search, recommendations, book details, the reader, and shelves. Curated lists and list items are active: they supply the seeded genre collections, book order, and editorial notes. Administrators can import additional books through `POST /api/ingest`.
 
+Signed-in readers can resume their five most recently opened full-text books from **Continue reading** on the homepage. Each book page also offers a resume link. The reader saves the chapter and relative scroll position in the account. Guests can return to their place in the same browser.
+
 The reader at `/book/[slug]/read` looks up the work’s Gutenberg identifier, fetches its text, and splits it into chapters or reading sections. When full text is unavailable, it displays the available editorial notes. Cover download scripts under `scripts/fetch-*-covers.js` and `scripts/fetch-covers.js` save selected Open Library images into `public/books/` using the shared downloader.
 
 ## Recommendation pipeline

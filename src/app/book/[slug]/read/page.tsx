@@ -76,35 +76,38 @@ export default function BookReaderPage({
 
   const contentRef = useRef<HTMLDivElement>(null);
 
+  const resume = useRef({ chapter: 0, offsetPercent: 0, account: false, guest: false });
+
   // Fetch reader content
   useEffect(() => {
     let isMounted = true;
     setLoading(true);
     setError(null);
 
-    fetch(`/api/books/${slug}/read`)
-      .then((res) => {
+    Promise.all([
+      fetch(`/api/books/${encodeURIComponent(slug)}/read`).then(res => {
         if (!res.ok) throw new Error("Could not load book text");
-        return res.json();
-      })
-      .then((json: ReaderData) => {
+        return res.json() as Promise<ReaderData>;
+      }),
+      fetch("/api/reading-progress?slug=" + encodeURIComponent(slug), { cache: "no-store" })
+        .then(async res => ({ account: res.ok, guest: res.status === 401, item: res.ok ? (await res.json()).items[0] : null }))
+        .catch(() => ({ account: false, guest: false, item: null })),
+    ]).then(([json, progress]) => {
         if (!isMounted) return;
-        setData(json);
-
-        setCurrentChapterIndex(0);
-        // Restore saved chapter index
-        try {
-          const savedChap = localStorage.getItem(`reader_chapter_${slug}`);
-          if (savedChap !== null) {
-            const idx = parseInt(savedChap, 10);
-            if (idx >= 0 && idx < json.chapters.length) {
-              setCurrentChapterIndex(idx);
-            }
-          }
-        } catch {
-          // Ignore localStorage errors
+        let item = progress.item;
+        if (progress.guest) {
+          try {
+            item = JSON.parse(localStorage.getItem("guest_reader_" + slug) || "null") ??
+              { chapter: Number(localStorage.getItem("reader_chapter_" + slug)), offsetPercent: 0 };
+          } catch { /* Browser storage is optional. */ }
         }
-
+        const chapter = json.source === "gutenberg" && Number.isInteger(item?.chapter)
+          && item.chapter >= 0 && item.chapter < json.chapters.length ? item.chapter : 0;
+        const offsetPercent = json.source === "gutenberg" && chapter === item?.chapter && Number.isFinite(item.offsetPercent)
+          ? Math.max(0, Math.min(100, item.offsetPercent)) : 0;
+        resume.current = { chapter, offsetPercent, account: progress.account, guest: progress.guest };
+        setCurrentChapterIndex(chapter);
+        setData(json);
         setLoading(false);
       })
       .catch((err) => {
@@ -134,32 +137,55 @@ export default function BookReaderPage({
     }
   }, []);
 
-  // Track scroll progress
   useEffect(() => {
-    const handleScroll = () => {
-      const doc = document.documentElement;
-      const totalScroll = doc.scrollHeight - doc.clientHeight;
-      if (totalScroll > 0) {
-        setScrollProgress((doc.scrollTop / totalScroll) * 100);
+    if (!data || data.book.slug !== slug || loading) return;
+    const { account, guest } = resume.current;
+    let offsetPercent = resume.current.chapter === currentChapterIndex ? resume.current.offsetPercent : 0;
+    const fullText = data.source === "gutenberg";
+    const doc = document.documentElement;
+    window.scrollTo({ top: (doc.scrollHeight - doc.clientHeight) * offsetPercent / 100, behavior: "instant" });
+    setScrollProgress(offsetPercent);
+    let dirty = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const save = () => {
+      clearTimeout(timer);
+      if (!dirty || !fullText) return;
+      dirty = false;
+      const item = { slug, chapter: currentChapterIndex, offsetPercent, savedAt: Date.now() };
+      if (account) {
+        void fetch("/api/reading-progress", { method: "POST", keepalive: true,
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify(item),
+        }).then(res => { if (!res.ok) dirty = true; }).catch(() => { dirty = true; });
+      } else if (guest) {
+        try { localStorage.setItem("guest_reader_" + slug, JSON.stringify(item)); } catch {}
       }
     };
+    const onScroll = () => {
+      const height = doc.scrollHeight - doc.clientHeight;
+      offsetPercent = height > 0 ? Math.min(100, Math.max(0, doc.scrollTop / height * 100)) : 0;
+      setScrollProgress(offsetPercent);
+      dirty = true;
+      clearTimeout(timer);
+      timer = setTimeout(save, 500);
+    };
+    const onVisibility = () => { if (document.hidden) save(); };
+    save();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pagehide", save);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pagehide", save);
+      document.removeEventListener("visibilitychange", onVisibility);
+      save();
+    };
+  }, [data, slug, loading, currentChapterIndex]);
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Save chapter index changes
   const changeChapter = (index: number) => {
     if (!data || index < 0 || index >= data.chapters.length) return;
+    resume.current = { ...resume.current, chapter: index, offsetPercent: 0 };
     setCurrentChapterIndex(index);
     setShowToc(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-
-    try {
-      localStorage.setItem(`reader_chapter_${slug}`, index.toString());
-    } catch {
-      // Ignore
-    }
   };
 
   const updateTheme = (newTheme: ThemeMode) => {
