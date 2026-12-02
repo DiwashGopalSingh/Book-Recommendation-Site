@@ -7,6 +7,8 @@ import { runSeed } from "../src/lib/db/seed";
 import { mutateShelfItem, getAllShelvedBooks } from "../src/lib/catalog/shelfStore";
 import { getBookBySlug } from "../src/lib/catalog/queries";
 import * as genres from "../src/app/api/genres/route";
+import * as authApi from "../src/app/api/auth/route";
+import * as prefsApi from "../src/app/api/preferences/route";
 import * as goalsApi from "../src/app/api/reading-goal/route";
 import * as progressApi from "../src/app/api/reading-progress/route";
 import * as shelvesApi from "../src/app/api/shelves/route";
@@ -62,7 +64,7 @@ async function checkDiscovery() {
     assert.ok(slugs.includes("test-almanac") && slugs.includes("test-atlas"));
     assert.equal((await find("q=a&offset=" + matches.total)).books.length, 0);
 
-    const [reader] = await db.insert(schema.users).values({ displayName: "Test reader" }).returning();
+    const [reader] = await db.insert(schema.users).values({ displayName: "Test reader", email: "prefs@example.test" }).returning();
     await db.insert(schema.userBooks).values({ userId: reader.id, workId: first.id, status: "read" });
     const headers = { cookie: "cl_session=" + await issueSession(reader.id) };
     const goalUrl = "http://localhost/api/reading-goal";
@@ -82,6 +84,23 @@ async function checkDiscovery() {
     assert.deepEqual(await getGoal(), { target: 1, completed: 1, deadline });
     const [visitor] = await db.insert(schema.users).values({ displayName: "Goal isolation test" }).returning();
     const visitorHeaders = { cookie: "cl_session=" + await issueSession(visitor.id) };
+    const prefsUrl = "http://localhost/api/preferences";
+    const prefs = { genres: ["sci-fi"], interests: ["Time travel"], readingGoal: "Deep Scholar" };
+    const secondDevice = { cookie: "cl_session=" + await issueSession(reader.id) };
+    const writePrefs = (preferences: typeof prefs, cookie: string, importOnly = false) =>
+      prefsApi.PUT(new NextRequest(prefsUrl, { method: "PUT", headers: { cookie },
+        body: JSON.stringify({ email: reader.email, preferences, importOnly }) }));
+    const readPrefs = async (cookie: string) =>
+      (await (await authApi.GET(new NextRequest("http://localhost/api/auth", { headers: { cookie } }))).json()).user.preferences;
+    assert.equal((await writePrefs(prefs, "", true)).status, 401);
+    assert.equal((await writePrefs(prefs, headers.cookie, true)).status, 200);
+    assert.deepEqual(await readPrefs(secondDevice.cookie), prefs);
+    const cleared = { ...prefs, genres: [], interests: [] };
+    assert.equal((await writePrefs(cleared, secondDevice.cookie)).status, 200);
+    assert.deepEqual((await (await writePrefs(prefs, headers.cookie, true)).json()).preferences, cleared);
+    assert.deepEqual(await readPrefs(headers.cookie), cleared);
+    assert.equal((await writePrefs(prefs, visitorHeaders.cookie)).status, 409);
+    assert.equal(await readPrefs(visitorHeaders.cookie), undefined);
     const visitorGoal = await goalsApi.GET(new NextRequest(goalUrl, { headers: visitorHeaders }));
     assert.equal((await visitorGoal.json()).goal, null);
     await goalsApi.DELETE(new NextRequest(goalUrl, { method: "DELETE", headers: visitorHeaders }));

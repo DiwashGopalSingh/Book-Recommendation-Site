@@ -49,7 +49,7 @@ After updating the seed catalog, run either `npm run reco:build` or `npm run rec
 
 ## Deployment
 
-Connect a hosted PostgreSQL database such as Neon to the Vercel project. Set `DATABASE_URL` or `POSTGRES_URL` in each deployment environment that needs database access. The build command in `vercel.json` runs migrations and seeding before building. Reader accounts, sessions, and shelves use this database. Genre and interest preferences are saved in the reader’s browser.
+Connect a hosted PostgreSQL database such as Neon to the Vercel project. Set `DATABASE_URL` or `POSTGRES_URL` in each deployment environment that needs database access. The build command in `vercel.json` runs migrations and seeding before building. Reader accounts, sessions, and shelves use this database. Favorite genres, interests, and reading pace are saved to the account and load on other devices. Older browser settings are imported only when the account has no saved preferences.
 
 ## Schema roadmap
 

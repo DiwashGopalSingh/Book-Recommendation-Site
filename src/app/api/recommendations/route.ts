@@ -22,7 +22,7 @@ async function personalized(req: NextRequest, limit: number, preferences?: Param
       .where(eq(recommendationDismissals.userId, reader.id)),
   ]);
   const hidden = new Set(dismissals.map(row => row.id));
-  return getPersonalizedRecommendations(shelf, limit, preferences, catalog.filter(book => !hidden.has(book.id)));
+  return getPersonalizedRecommendations(shelf, limit, reader.preferences ?? preferences, catalog.filter(book => !hidden.has(book.id)));
 }
 
 export async function GET(req: NextRequest) {

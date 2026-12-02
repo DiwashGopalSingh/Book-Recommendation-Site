@@ -141,7 +141,8 @@ export default function PreferencesOnboardingModal({
   const [selectedGoal, setSelectedGoal] = useState<string>(initialGoal);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (!isOpen) return null;
+  const [saveError, setSaveError] = useState('');
+  if (!isOpen || !user) return null;
 
   const toggleGenre = (slug: string) => {
     setSelectedGenres((prev) =>
@@ -155,27 +156,17 @@ export default function PreferencesOnboardingModal({
     );
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setIsSubmitting(true);
-    const preferences: UserPreferences = {
-      genres: selectedGenres.length > 0 ? selectedGenres : ['mystery-crime', 'sci-fi'],
-      interests: selectedInterests.length > 0 ? selectedInterests : ['Victorian Whodunits & Sleuths'],
-      readingGoal: selectedGoal,
-    };
-
-    updateUserPreferences(preferences);
-    setIsSubmitting(false);
-    onComplete(preferences);
-  };
-
-  const handleSkip = () => {
-    const defaultPreferences: UserPreferences = {
-      genres: ['mystery-crime', 'sci-fi', 'philosophy'],
-      interests: ['Time Travel & Paradoxes', 'Stoicism & Ancient Wisdom'],
-      readingGoal: 'Consistent Reader',
-    };
-    updateUserPreferences(defaultPreferences);
-    onComplete(defaultPreferences);
+    setSaveError('');
+    try {
+      const saved = await updateUserPreferences(user, {
+        genres: selectedGenres, interests: selectedInterests, readingGoal: selectedGoal,
+      });
+      onComplete(saved);
+    } catch {
+      setSaveError('Could not save your reading preferences. Please try again.');
+    } finally { setIsSubmitting(false); }
   };
 
   return (
@@ -349,6 +340,7 @@ export default function PreferencesOnboardingModal({
           </div>
         </div>
 
+        {saveError && <p role="alert" className="px-6 py-2 text-red-700">{saveError}</p>}
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-[#E5DDD0] bg-white/95 flex-none">
           <div className="text-xs text-stone-600">
@@ -360,7 +352,8 @@ export default function PreferencesOnboardingModal({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={handleSkip}
+              onClick={onClose}
+              disabled={isSubmitting}
               className="text-xs font-semibold text-stone-500 hover:text-stone-800 px-3 py-2 cursor-pointer transition-colors"
             >
               Skip for now

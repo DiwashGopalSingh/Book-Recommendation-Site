@@ -269,6 +269,7 @@ export const users = pgTable(
     email: text("email").unique(), // Nullable for managed child accounts
     emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
     passwordHash: text("password_hash"),
+    readingPreferences: jsonb("reading_preferences").$type<import("../auth").UserPreferences>(),
     preferredLanguages: jsonb("preferred_languages").$type<string[]>().default(["en"]),
     interfaceLanguage: text("interface_language").default("en"),
     audienceCeiling: text("audience_ceiling", {

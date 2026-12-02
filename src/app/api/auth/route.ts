@@ -16,7 +16,7 @@ const privateHeaders = { "Cache-Control": "private, no-store" };
 
 export async function GET(req: NextRequest) {
   const user = await sessionReader(req);
-  return NextResponse.json({ user: user && { id: user.id, name: user.name, email: user.email } }, { headers: privateHeaders });
+  return NextResponse.json({ user: user && { id: user.id, name: user.name, email: user.email, preferences: user.preferences ?? undefined } }, { headers: privateHeaders });
 }
 
 export async function POST(req: NextRequest) {
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
   }
   await revokeSession(req);
   const token = await issueSession(reader.id);
-  const response = NextResponse.json({ user: { name: reader.displayName, email: reader.email } }, { headers: privateHeaders });
+  const response = NextResponse.json({ user: { name: reader.displayName, email: reader.email, preferences: reader.readingPreferences ?? undefined } }, { headers: privateHeaders });
   response.cookies.set(sessionCookie, token, { httpOnly: true, sameSite: "lax", secure: req.nextUrl.protocol === "https:", path: "/", maxAge: sessionLifetime });
   return response;
 }

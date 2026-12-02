@@ -20,7 +20,7 @@ export async function sessionReader(req: NextRequest) {
   const token = req.cookies.get(sessionCookie)?.value;
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
   const db = await getDatabase();
-  const [reader] = await db.select({ id: users.id, accountType: users.accountType, name: users.displayName, email: users.email })
+  const [reader] = await db.select({ id: users.id, accountType: users.accountType, name: users.displayName, email: users.email, preferences: users.readingPreferences })
     .from(readerSessions).innerJoin(users, eq(readerSessions.userId, users.id))
     .where(and(eq(readerSessions.tokenHash, hash(token)), gt(readerSessions.expiresAt, new Date()), eq(users.status, "active")));
   return reader ?? null;

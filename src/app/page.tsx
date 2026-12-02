@@ -9,7 +9,6 @@ import { Navbar, CoverflowHero, ShelfSection, type FeaturedBook, PersonalizedRec
 import { AuthTabs, PreferencesOnboardingModal } from '@/components/auth';
 import {
   loadCurrentUser,
-  getCurrentUser,
   signInUser,
   signUpUser,
   UserProfile,
@@ -139,12 +138,9 @@ export default function CommunityLibraryPage() {
 
   const handlePreferencesComplete = (preferences: UserPreferences) => {
     setIsPreferencesModalOpen(false);
-    const updated = getCurrentUser();
-    if (updated) {
-      setCurrentUser(updated);
-      setStatusMessage(`Welcome, ${updated.name}! Your reading preferences have been saved.`);
-      setTimeout(() => setStatusMessage(null), 4000);
-    }
+    setCurrentUser(previous => previous && ({ ...previous, preferences }));
+    setStatusMessage("Your reading preferences have been saved to your account.");
+    setTimeout(() => setStatusMessage(null), 4000);
   };
 
   const handleLoginSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -469,12 +465,12 @@ export default function CommunityLibraryPage() {
       </main>
 
       {/* Preferences & Interests Onboarding / Customization Modal */}
-      <PreferencesOnboardingModal
+      {isPreferencesModalOpen && <PreferencesOnboardingModal key={currentUser.email}
         isOpen={isPreferencesModalOpen}
         user={currentUser}
         onComplete={handlePreferencesComplete}
         onClose={() => setIsPreferencesModalOpen(false)}
-      />
+      />}
 
       {/* Footer */}
       <footer className="w-full border-t border-[#E5DDD0] bg-[#F1EAE0] py-12 text-stone-600">

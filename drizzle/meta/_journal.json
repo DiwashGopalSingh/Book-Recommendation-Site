@@ -43,6 +43,13 @@
       "when": 1795533935442,
       "tag": "0005_recommendation_dismissals",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795533935443,
+      "tag": "0006_reading_preferences",
+      "breakpoints": true
     }
   ]
 }
