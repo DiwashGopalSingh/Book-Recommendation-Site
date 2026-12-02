@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDatabase, userBooks, works } from "@/lib/db";
 import { getDiscoveryBooks, type DiscoveryBook } from "./discovery";
 
@@ -50,10 +50,15 @@ export async function mutateShelfItem(userId: string, key: string, changes: {
       const status = changes.status as ShelfRow["status"] | undefined;
       const { rating, privateNote } = changes;
       const [row] = await tx.insert(userBooks).values({
-        userId, workId: work.id, status: status ?? "want_to_read", rating, privateNote,
+        userId, workId: work.id, status: status ?? "want_to_read", finishedAt: status === "read" ? sql`now()` : null, rating, privateNote,
       }).onConflictDoUpdate({
         target: [userBooks.userId, userBooks.workId],
-        set: { status, rating, privateNote, updatedAt: new Date() },
+        set: {
+          status, rating, privateNote, updatedAt: new Date(),
+          finishedAt: status === undefined ? undefined : status === "read"
+            ? sql`case when ${userBooks.status} = 'read' then ${userBooks.finishedAt} else now() end`
+            : null,
+        },
       }).returning();
       item = formatItem(row, work);
     }

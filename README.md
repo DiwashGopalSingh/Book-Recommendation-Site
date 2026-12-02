@@ -37,6 +37,10 @@ Signed-in readers can resume their five most recently opened full-text books fro
 
 The reader at `/book/[slug]/read` looks up the work’s Gutenberg identifier, fetches its text, and splits it into chapters or reading sections. When full text is unavailable, it displays the available editorial notes. Cover download scripts under `scripts/fetch-*-covers.js` and `scripts/fetch-covers.js` save selected Open Library images into `public/books/` using the shared downloader.
 
+## Private reading goals
+
+Signed-in readers can set one book-count goal and a deadline on the homepage. Progress counts books on their Read shelf marked finished after creating the goal and through the deadline (UTC). Editing the target preserves the start date. Removing a goal leaves the shelf intact.
+
 ## Recommendation pipeline
 
 After updating the seed catalog, run either `npm run reco:build` or `npm run reco:py`. Both read `books-500.json` and write `src/lib/catalog/book-similarities.json`. Commit the regenerated file with the dataset change. At request time the app ranks published database records using this graph, author and subject overlap, and the reader’s preferences and shelf feedback. Imported books can participate through their database metadata.

@@ -1,5 +1,6 @@
 import {
   pgTable,
+  date,
   text,
   integer,
   real,
@@ -426,3 +427,10 @@ export const readingPositions = pgTable("reading_positions", {
   offsetPercent: real("offset_percent").notNull(),
   savedAt: timestamp("saved_at", { withTimezone: true }).notNull(),
 }, table => [primaryKey({ columns: [table.userId, table.workId] })]);
+
+export const readingGoals = pgTable("reading_goals", {
+  userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  target: integer("target").notNull(),
+  deadline: date("deadline").notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+});

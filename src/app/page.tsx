@@ -1,5 +1,6 @@
 'use client';
 
+import { ReadingGoal } from "@/components/library/ReadingGoal";
 import { ContinueReading } from "@/components/library/ContinueReading";
 import type { GenreShelfData } from '@/components/library/shelfData';
 import { useState, useEffect, useMemo } from 'react';
@@ -363,6 +364,7 @@ export default function CommunityLibraryPage() {
       )}
 
       <ContinueReading key={currentUser.email} />
+      <ReadingGoal key={`goal-${currentUser.email}`} />
 
       {/* Hero Section: 3D Coverflow Rack Carousel */}
       <section id="featured-hero" className="w-full bg-[#FAF7F2]">

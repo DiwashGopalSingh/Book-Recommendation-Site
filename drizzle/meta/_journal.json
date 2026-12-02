@@ -29,6 +29,13 @@
       "when": 1795533935440,
       "tag": "0003_reading_positions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795533935441,
+      "tag": "0004_reading_goals",
+      "breakpoints": true
     }
   ]
 }

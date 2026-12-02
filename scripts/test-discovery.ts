@@ -7,6 +7,7 @@ import { runSeed } from "../src/lib/db/seed";
 import { mutateShelfItem, getAllShelvedBooks } from "../src/lib/catalog/shelfStore";
 import { getBookBySlug } from "../src/lib/catalog/queries";
 import * as genres from "../src/app/api/genres/route";
+import * as goalsApi from "../src/app/api/reading-goal/route";
 import * as progressApi from "../src/app/api/reading-progress/route";
 import * as shelvesApi from "../src/app/api/shelves/route";
 import * as read from "../src/app/api/books/[slug]/read/route";
@@ -63,6 +64,31 @@ async function checkDiscovery() {
     const [reader] = await db.insert(schema.users).values({ displayName: "Test reader" }).returning();
     await db.insert(schema.userBooks).values({ userId: reader.id, workId: first.id, status: "read" });
     const headers = { cookie: "cl_session=" + await issueSession(reader.id) };
+    const goalUrl = "http://localhost/api/reading-goal";
+    const deadline = new Date().toISOString().slice(0, 10);
+    const goalRequest = () => new NextRequest(goalUrl, { headers });
+    const putGoal = (target: number) => goalsApi.PUT(new NextRequest(goalUrl, { method: "PUT", headers,
+      body: JSON.stringify({ target, deadline }) }));
+    const getGoal = async () => (await (await goalsApi.GET(goalRequest())).json()).goal;
+    assert.equal((await goalsApi.GET(new NextRequest(goalUrl))).status, 401);
+    assert.equal((await putGoal(0)).status, 400);
+    assert.equal((await putGoal(2)).status, 200);
+    assert.equal((await getGoal()).completed, 0);
+    await mutateShelfItem(reader.id, second.slug, { status: "read" });
+    await mutateShelfItem(reader.id, second.slug, { status: "read", rating: 4 });
+    assert.equal((await getGoal()).completed, 1);
+    await putGoal(1);
+    assert.deepEqual(await getGoal(), { target: 1, completed: 1, deadline });
+    const [visitor] = await db.insert(schema.users).values({ displayName: "Goal isolation test" }).returning();
+    const visitorHeaders = { cookie: "cl_session=" + await issueSession(visitor.id) };
+    const visitorGoal = await goalsApi.GET(new NextRequest(goalUrl, { headers: visitorHeaders }));
+    assert.equal((await visitorGoal.json()).goal, null);
+    await goalsApi.DELETE(new NextRequest(goalUrl, { method: "DELETE", headers: visitorHeaders }));
+    assert.equal((await getGoal()).completed, 1);
+    await mutateShelfItem(reader.id, second.slug, { status: "reading" });
+    assert.equal((await getGoal()).completed, 0);
+    await goalsApi.DELETE(goalRequest());
+    assert.equal(await getGoal(), null);
     const progressUrl = "http://localhost/api/reading-progress";
     const progressRequest = (chapter: number, savedAt: number) => new NextRequest(progressUrl, {
       method: "POST", headers, body: JSON.stringify({ slug: first.slug, chapter, offsetPercent: 42, savedAt }),
