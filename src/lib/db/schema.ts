@@ -434,3 +434,8 @@ export const readingGoals = pgTable("reading_goals", {
   deadline: date("deadline").notNull(),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const recommendationDismissals = pgTable("recommendation_dismissals", {
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  workId: uuid("work_id").notNull().references(() => works.id, { onDelete: "cascade" }),
+}, table => [primaryKey({ columns: [table.userId, table.workId] })]);

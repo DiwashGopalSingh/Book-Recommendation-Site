@@ -15,6 +15,7 @@ import { NextRequest } from "next/server";
 import * as schema from "../src/lib/db/schema";
 import { issueSession } from "../src/lib/session";
 import * as search from "../src/app/api/search/route";
+import * as feedback from "../src/app/api/recommendations/feedback/route";
 import * as recommendations from "../src/app/api/recommendations/route";
 
 async function checkDiscovery() {
@@ -123,6 +124,22 @@ async function checkDiscovery() {
       assert.ok(data.recommendations.some((book: { slug: string }) => book.slug === second.slug));
       assert.ok(data.recommendations.every((book: { slug: string }) => book.slug !== first.slug));
     }
+    const feedbackRequest = (dismissed: boolean, cookie = headers.cookie) => new NextRequest(url + "/feedback", {
+      method: "PUT", headers: { cookie }, body: JSON.stringify({ slug: second.slug, dismissed }),
+    });
+    const suggestions = async (cookie: string) =>
+      (await (await recommendations.GET(new NextRequest(url, { headers: { cookie } }))).json())
+        .recommendations.map((b: { slug: string }) => b.slug);
+    assert.equal((await feedback.PUT(feedbackRequest(true, ""))).status, 401);
+    assert.equal((await feedback.PUT(feedbackRequest(true))).status, 204);
+    assert.equal((await feedback.PUT(feedbackRequest(true))).status, 204);
+    assert.ok(!(await suggestions(headers.cookie)).includes(second.slug));
+    assert.ok((await suggestions(visitorHeaders.cookie)).includes(second.slug));
+    const filteredPost = await recommendations.POST(new NextRequest(url, { method: "POST", headers, body: "{}" }));
+    assert.ok(!(await filteredPost.json()).recommendations.some((b: { slug: string }) => b.slug === second.slug));
+    assert.equal((await getAllShelvedBooks(reader.id, second.slug)).length, 0);
+    assert.equal((await feedback.PUT(feedbackRequest(false))).status, 204);
+    assert.ok((await suggestions(headers.cookie)).includes(second.slug));
     // Change feedback on the same book while keeping the catalog and reader fixed.
     async function relatedScore(status: typeof schema.userBooks.$inferSelect.status, rating: number | null) {
       await mutateShelfItem(reader.id, first.slug, { status, rating });

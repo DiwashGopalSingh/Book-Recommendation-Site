@@ -22,6 +22,30 @@ export default function PersonalizedRecommendationsSection({
   const [data, setData] = useState<RecommendationResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const [lastHidden, setLastHidden] = useState<Pick<SimilarBookMatch, 'slug' | 'title'> | null>(null);
+  const [feedbackError, setFeedbackError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [revision, setRevision] = useState(0);
+
+  async function setDismissed(book: Pick<SimilarBookMatch, 'slug' | 'title'>, dismissed: boolean) {
+    setSaving(true);
+    setFeedbackError('');
+    try {
+      const res = await fetch('/api/recommendations/feedback', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: book.slug, dismissed }),
+      });
+      if (!res.ok) throw new Error();
+      if (dismissed) {
+        setData(previous => previous && ({ ...previous, recommendations: previous.recommendations.filter(item => item.slug !== book.slug) }));
+      }
+      setLastHidden(dismissed ? book : null);
+      setRevision(value => value + 1);
+    } catch {
+      setFeedbackError('Could not save your feedback. Please try again.');
+    } finally { setSaving(false); }
+  }
+
   useEffect(() => {
     let isCancelled = false;
 
@@ -61,7 +85,7 @@ export default function PersonalizedRecommendationsSection({
       isCancelled = true;
       window.removeEventListener('preferences-updated', handlePrefsUpdated);
     };
-  }, [savedBooks, preferences]);
+  }, [savedBooks, preferences, revision]);
 
   if (loading && !data) {
     return (
@@ -73,7 +97,7 @@ export default function PersonalizedRecommendationsSection({
     );
   }
 
-  if (!data || data.recommendations.length === 0) return null;
+  if (!data || (!data.recommendations.length && !lastHidden && !feedbackError)) return null;
 
   const hasPreferences = Boolean(
     preferences &&
@@ -180,6 +204,13 @@ export default function PersonalizedRecommendationsSection({
           </div>
         </div>
 
+        {lastHidden && <div className="mt-4 flex items-center gap-3 text-sm">
+          <span role="status">Hidden from your recommendations: {lastHidden.title}</span>
+          <button type="button" disabled={saving} className="font-semibold text-teal-800 underline"
+            onClick={() => setDismissed(lastHidden, false)}>Undo</button>
+        </div>}
+        {feedbackError && <p role="alert" className="mt-3 text-sm text-red-700">{feedbackError}</p>}
+
         {/* Recommended Books Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6 mt-6">
           {data.recommendations.map((book) => {
@@ -246,6 +277,11 @@ export default function PersonalizedRecommendationsSection({
                         <span>Want to Read</span>
                       </>
                     )}
+                  </button>
+                  <button type="button" disabled={saving} onClick={() => setDismissed(book, true)}
+                    aria-label={`Not interested in ${book.title}`}
+                    className="mt-2 py-1 text-xs text-stone-600 underline hover:text-stone-900">
+                    Not interested
                   </button>
                 </div>
               </div>

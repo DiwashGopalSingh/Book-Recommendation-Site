@@ -43,6 +43,8 @@ Signed-in readers can set one book-count goal and a deadline on the homepage. Pr
 
 ## Recommendation pipeline
 
+Signed-in readers can select **Not interested** on a personalized recommendation to hide that title from future suggestions. **Undo** restores its eligibility. Feedback is private and leaves the reader’s shelf and rating untouched.
+
 After updating the seed catalog, run either `npm run reco:build` or `npm run reco:py`. Both read `books-500.json` and write `src/lib/catalog/book-similarities.json`. Commit the regenerated file with the dataset change. At request time the app ranks published database records using this graph, author and subject overlap, and the reader’s preferences and shelf feedback. Imported books can participate through their database metadata.
 
 ## Deployment
