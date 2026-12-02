@@ -131,6 +131,27 @@ async function checkDiscovery() {
     const shelves = await (await genres.GET()).json();
     assert.equal(shelves.totalBooks, 502);
     assert.ok(shelves.shelves.some((s: { books: { title: string }[] }) => s.books.some(b => b.title === "Catalog edit")));
+    const featuredSlug = shelves.featuredBooks[0].id;
+    const [otherReader] = await db.insert(schema.users).values({ displayName: "Second reader" }).returning();
+    async function checkRating(average: number | null, count: number) {
+      const result = await (await genres.GET()).json();
+      type Summary = { id: string; rating: number | null; ratingCount: number };
+      const cards = result.shelves.flatMap((group: { books: Summary[] }) => group.books);
+      for (const list of [cards, result.featuredBooks]) {
+        const card = list.find((item: Summary) => item.id === featuredSlug);
+        assert.deepEqual([card.rating, card.ratingCount], [average, count]);
+      }
+    }
+    await checkRating(null, 0);
+    await mutateShelfItem(reader.id, featuredSlug, { rating: 3.5 });
+    await mutateShelfItem(otherReader.id, featuredSlug, { rating: 5 });
+    await checkRating(4.3, 2);
+    await mutateShelfItem(reader.id, featuredSlug, { rating: 4 });
+    await checkRating(4.5, 2);
+    await mutateShelfItem(otherReader.id, featuredSlug, { rating: null });
+    await checkRating(4, 1);
+    await mutateShelfItem(reader.id, featuredSlug, { status: "remove" });
+    await checkRating(null, 0);
     const originalFetch = globalThis.fetch;
     let fetchedUrl = "";
     globalThis.fetch = async input => {

@@ -31,21 +31,28 @@ export default function CommunityLibraryPage() {
   const [catalogError, setCatalogError] = useState(false);
   useEffect(() => {
     if (!currentUser) return;
-    const controller = new AbortController();
+    let controller: AbortController;
     async function loadCatalog() {
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
       setCatalogError(false);
       try {
-        const response = await fetch('/api/genres', { signal: controller.signal });
+        const response = await fetch('/api/genres', { signal });
         if (!response.ok) throw new Error('Catalog unavailable');
         const data = await response.json();
         setGenreShelves(data.shelves);
         setFeaturedBooks(data.featuredBooks);
       } catch {
-        if (!controller.signal.aborted) setCatalogError(true);
+        if (!signal.aborted) setCatalogError(true);
       }
     }
     void loadCatalog();
-    return () => controller.abort();
+    window.addEventListener('shelf-updated', loadCatalog);
+    return () => {
+      window.removeEventListener('shelf-updated', loadCatalog);
+      controller.abort();
+    };
   }, [currentUser]);
   const [authChecked, setAuthChecked] = useState(false);
   const [shelfStatuses, setShelfStatuses] = useState<Record<string, string>>({});

@@ -2,8 +2,9 @@
 
 import React, { useRef, useState } from 'react';
 import Image from 'next/image';
+import { CommunityRating } from './CommunityRating';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Bookmark, Star, BookOpen, Check } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Bookmark, BookOpen, Check } from 'lucide-react';
 
 export interface BookItem {
   id: string;
@@ -13,8 +14,8 @@ export interface BookItem {
   cover: string;
   badge?: string;
   audience: 'children' | 'teen' | 'adult' | 'all' | 'unknown';
-  rating: number;
-  reviewCount: number;
+  rating: number | null;
+  ratingCount: number;
   pages: number;
   genre: string;
   readUrl: string;
@@ -102,9 +103,7 @@ export const BookCard = ({
       {/* Card Footer */}
       <div className="mt-auto pt-2.5 border-t border-[#F0EBE1] flex items-center justify-between text-xs text-stone-500">
         <span className="flex items-center gap-1">
-          <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
-          <span className="font-bold text-stone-900">{book.rating}</span>
-          <span className="text-[10px] text-stone-400">({book.reviewCount})</span>
+          <CommunityRating average={book.rating} count={book.ratingCount} />
         </span>
         <span className="text-[11px] font-semibold text-emerald-700">
           {book.pages} pages

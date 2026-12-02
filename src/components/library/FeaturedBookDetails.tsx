@@ -1,6 +1,7 @@
+import { CommunityRating } from './CommunityRating';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
-import { Star, Bookmark, BookOpen } from 'lucide-react';
+import { Bookmark, BookOpen } from 'lucide-react';
 import type { FeaturedBook } from './CoverflowHero';
 
 interface Props {
@@ -40,9 +41,7 @@ export function FeaturedBookDetails({ currentBook, shelf, onShelfChange }: Props
         {/* Meta Stats Row */}
         <div className="mt-4 pt-3 border-t border-[#EAE3D6] flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-stone-500">
           <div className="flex items-center gap-1">
-            <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-            <span className="font-bold text-stone-900">{currentBook.rating}</span>
-            <span>({currentBook.ratingCount} reviews)</span>
+            <CommunityRating average={currentBook.rating} count={currentBook.ratingCount} />
           </div>
           <div>·</div>
           <div>{currentBook.pages} pages</div>

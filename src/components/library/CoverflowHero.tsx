@@ -24,7 +24,7 @@ export interface FeaturedBook {
   description: string;
   pages: number;
   readUrl: string;
-  rating: number;
+  rating: number | null;
   ratingCount: number;
   featuredReason: string;
 }
