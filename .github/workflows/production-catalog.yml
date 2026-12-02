@@ -1,0 +1,24 @@
+name: Verify production catalog
+on: deployment_status
+
+permissions: {}
+
+jobs:
+  ratings:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check the public ratings endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 --retry-all-errors --connect-timeout 10 --max-time 30 \
+            https://padhante.vercel.app/api/genres --output "$RUNNER_TEMP/catalog.json"
+          jq -e '
+            [.shelves[].books[]] as $books
+            | ($books | length) > 0 and ($books | length) == .totalBooks
+              and all($books[]; (.ratingCount | type) == "number" and
+                ((.ratingCount == 0 and .rating == null) or
+                 (.ratingCount > 0 and (.rating | type) == "number" and .rating >= 0 and .rating <= 5)))
+          ' "$RUNNER_TEMP/catalog.json"

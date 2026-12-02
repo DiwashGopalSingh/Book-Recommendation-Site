@@ -1,6 +1,5 @@
 'use client';
 import { memo, useState, type ChangeEvent, type FormEvent } from 'react';
-import Image from 'next/image';
 import { Eye, EyeOff } from 'lucide-react';
 import { Input, Label, BottomGradient } from './FormControls';
 import { BoxReveal } from './FormEffects';
@@ -26,7 +25,6 @@ type AnimatedFormProps = {
   errorField?: string;
   fieldPerRow?: number;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  googleLogin?: string;
   goTo?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   children?: React.ReactNode;
 };
@@ -43,7 +41,6 @@ export const AnimatedForm = memo(function AnimatedForm({
   textVariantButton,
   errorField,
   onSubmit,
-  googleLogin,
   goTo,
   children,
 }: AnimatedFormProps) {
@@ -104,44 +101,6 @@ export const AnimatedForm = memo(function AnimatedForm({
             {subHeader}
           </p>
         </BoxReveal>
-      )}
-
-      {googleLogin && (
-        <>
-          <BoxReveal
-            boxColor='var(--skeleton)'
-            duration={0.3}
-            overflow='visible'
-            width='100%'
-          >
-            <button
-              className='g-button group/btn bg-neutral-900 hover:bg-neutral-800 text-white w-full rounded-md border border-neutral-800 h-10 font-medium outline-hidden hover:cursor-pointer transition-colors relative'
-              type='button'
-              onClick={() => alert('Google authentication simulated!')}
-            >
-              <span className='flex items-center justify-center w-full h-full gap-3 text-sm'>
-                <Image
-                  src='https://cdn.21st.dev/assets/mirror/89/8948eafec4a9c68b2b3a78a756b4474c05e53431f208149556fb669e3c429be2.png'
-                  width={20}
-                  height={20}
-                  alt='Google Icon'
-                />
-                {googleLogin}
-              </span>
-              <BottomGradient />
-            </button>
-          </BoxReveal>
-
-          <BoxReveal boxColor='var(--skeleton)' duration={0.3} width='100%'>
-            <section className='flex items-center gap-4 w-full'>
-              <hr className='flex-1 border-t border-dashed border-neutral-300 dark:border-neutral-800' />
-              <p className='text-neutral-500 text-xs uppercase tracking-wider dark:text-neutral-400'>
-                or continue with
-              </p>
-              <hr className='flex-1 border-t border-dashed border-neutral-300 dark:border-neutral-800' />
-            </section>
-          </BoxReveal>
-        </>
       )}
 
       <form onSubmit={handleSubmit} className='w-full'>
