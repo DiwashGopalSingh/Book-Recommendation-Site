@@ -1,7 +1,8 @@
 name: Verify production catalog
 on: deployment_status
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   ratings:
@@ -30,3 +31,21 @@ jobs:
             curl --fail --silent --show-error --retry 3 --get --data-urlencode "q=$title" --data "fullText=1" \
               https://padhante.vercel.app/api/search | jq -e --arg title "$title" 'any(.books[]; .title == $title and .hasFullText)'
           done
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha }}
+          persist-credentials: false
+      - name: Verify every expansion title is discoverable with full text
+        shell: bash
+        run: |
+          set -euo pipefail
+          offset=0
+          while true; do
+            curl --fail --silent --show-error --retry 3 --max-time 30 \
+              "https://padhante.vercel.app/api/search?fullText=1&limit=500&offset=$offset" > "$RUNNER_TEMP/page.json"
+            jq -r '.books[] | select(.hasFullText) | .slug' "$RUNNER_TEMP/page.json" >> "$RUNNER_TEMP/readable"
+            offset=$((offset + 500))
+            [[ "$offset" -lt "$(jq -er '.total' "$RUNNER_TEMP/page.json")" ]] || break
+          done
+          missing=$(comm -23 <(jq -r '.[].slug' src/lib/catalog/gutenberg-100.json | sort) <(sort -u "$RUNNER_TEMP/readable"))
+          if [[ -n "$missing" ]]; then echo "$missing"; exit 1; fi

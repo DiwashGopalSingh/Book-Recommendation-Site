@@ -4,7 +4,7 @@ const path = require('path');
 const booksPath = path.join(__dirname, '..', 'src', 'lib', 'catalog', 'books-500.json');
 const outputPath = path.join(__dirname, '..', 'src', 'lib', 'catalog', 'book-similarities.json');
 
-const books = JSON.parse(fs.readFileSync(booksPath, 'utf-8')).concat(require('../src/lib/catalog/gutenberg-additions.json'));
+const books = JSON.parse(fs.readFileSync(booksPath, 'utf-8')).concat(require('../src/lib/catalog/gutenberg-additions.json'), require('../src/lib/catalog/gutenberg-100.json'));
 console.log(`Loaded ${books.length} books for content similarity matrix generation.`);
 
 // Common English stopwords to ignore in TF-IDF

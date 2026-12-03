@@ -3,6 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { eq } from "drizzle-orm";
+import expansion from "../src/lib/catalog/gutenberg-100.json";
 import { runSeed } from "../src/lib/db/seed";
 import { mutateShelfItem, getAllShelvedBooks } from "../src/lib/catalog/shelfStore";
 import { getBookBySlug } from "../src/lib/catalog/queries";
@@ -194,9 +195,14 @@ async function checkDiscovery() {
     assert.equal((await find("fullText=1&limit=1&offset=1")).books[0].slug, readable.books[1].slug);
     assert.equal((await find("q=The%20Golden%20Threshold&fullText=1")).books[0].authorName, "Sarojini Naidu");
     const workCount = await db.$count(schema.works);
-    assert.equal(workCount, 507); // 504 seed slugs, plus three test-only works
-    assert.equal(await db.$count(schema.editions), 504);
-    assert.equal(await db.$count(schema.curatedListItems), 504);
+    assert.equal(expansion.length, 100);
+    assert.equal(new Set(expansion.map(book => book.gutenbergId)).size, 100);
+    const nextPage = await find("fullText=1&limit=500&offset=500");
+    const readableSlugs = new Set([...readable.books, ...nextPage.books].map(book => book.slug));
+    assert.ok(expansion.every(book => readableSlugs.has(book.slug)));
+    assert.equal(workCount, 607); // 604 seed slugs, plus three test-only works
+    assert.equal(await db.$count(schema.editions), 604);
+    assert.equal(await db.$count(schema.curatedListItems), 604);
     const book = (await getBookBySlug("moby-dick"))?.work;
     assert.ok(book);
     const freshBook = (await getBookBySlug("dracula"))?.work;
@@ -207,8 +213,8 @@ async function checkDiscovery() {
     await db.update(schema.works).set({ title: "Catalog edit" }).where(eq(schema.works.id, book.id));
     await runSeed();
     assert.equal(await db.$count(schema.works), workCount);
-    assert.equal(await db.$count(schema.editions), 504);
-    assert.equal(await db.$count(schema.curatedListItems), 504);
+    assert.equal(await db.$count(schema.editions), 604);
+    assert.equal(await db.$count(schema.curatedListItems), 604);
     assert.equal((await find("q=Catalog%20edit")).books[0].slug, book.slug);
     assert.equal((await getAllShelvedBooks(reader.id, book.id))[0].title, "Catalog edit");
     const shelves = await (await genres.GET()).json();

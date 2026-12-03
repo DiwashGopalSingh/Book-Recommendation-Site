@@ -1,0 +1,1702 @@
+[
+  {
+    "slug": "the-book-of-dragons",
+    "title": "The Book of Dragons",
+    "authorName": "E. Nesbit",
+    "authorSlug": "e-nesbit",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/23661/pg23661.cover.medium.jpg",
+    "description": "Princes, schoolchildren and unlikely heroes meet dragons in eight stories.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "23661"
+  },
+  {
+    "slug": "the-story-of-the-amulet",
+    "title": "The Story of the Amulet",
+    "authorName": "E. Nesbit",
+    "authorSlug": "e-nesbit",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/837/pg837.cover.medium.jpg",
+    "description": "The children who know the Psammead travel through time in search of the missing half of an amulet.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "837"
+  },
+  {
+    "slug": "the-wouldbegoods",
+    "title": "The Wouldbegoods",
+    "authorName": "E. Nesbit",
+    "authorSlug": "e-nesbit",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/32466/pg32466.cover.medium.jpg",
+    "description": "The Bastable children resolve to be good during a country holiday, with untidy results.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "32466"
+  },
+  {
+    "slug": "the-magic-city",
+    "title": "The Magic City",
+    "authorName": "E. Nesbit",
+    "authorSlug": "e-nesbit",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/20606/pg20606.cover.medium.jpg",
+    "description": "Philip steps inside a city he built out of toys and household objects.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "20606"
+  },
+  {
+    "slug": "the-magic-world",
+    "title": "The Magic World",
+    "authorName": "E. Nesbit",
+    "authorSlug": "e-nesbit",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/27903/pg27903.cover.medium.jpg",
+    "description": "In these stories, ordinary children find magic intruding on their everyday lives.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "27903"
+  },
+  {
+    "slug": "wet-magic",
+    "title": "Wet Magic",
+    "authorName": "E. Nesbit",
+    "authorSlug": "e-nesbit",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/50361/pg50361.cover.medium.jpg",
+    "description": "Four children try to rescue a captive mermaid and find themselves drawn into an underwater struggle.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "50361"
+  },
+  {
+    "slug": "the-house-of-arden",
+    "title": "The House of Arden",
+    "authorName": "E. Nesbit",
+    "authorSlug": "e-nesbit",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/57799/pg57799.cover.medium.jpg",
+    "description": "Two children search their family's past for the treasure that could restore Arden Castle.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "57799"
+  },
+  {
+    "slug": "hardings-luck",
+    "title": "Harding's Luck",
+    "authorName": "E. Nesbit",
+    "authorSlug": "e-nesbit",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/28725/pg28725.cover.medium.jpg",
+    "description": "A boy in London discovers a connection to another life in the past.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "28725"
+  },
+  {
+    "slug": "the-wonderful-garden",
+    "title": "The Wonderful Garden",
+    "authorName": "E. Nesbit",
+    "authorSlug": "e-nesbit",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/52907/pg52907.cover.medium.jpg",
+    "description": "Three children turn to an old book of spells during a summer visit.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "52907"
+  },
+  {
+    "slug": "tik-tok-of-oz",
+    "title": "Tik-Tok of Oz",
+    "authorName": "L. Frank Baum",
+    "authorSlug": "l-frank-baum",
+    "language": "en",
+    "subjects": [
+      "Oz"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/52176/pg52176.cover.medium.jpg",
+    "description": "Betsy Bobbin and her mule join an expedition to the underground kingdom of the Nome King.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "52176"
+  },
+  {
+    "slug": "the-scarecrow-of-oz",
+    "title": "The Scarecrow of Oz",
+    "authorName": "L. Frank Baum",
+    "authorSlug": "l-frank-baum",
+    "language": "en",
+    "subjects": [
+      "Oz"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/957/pg957.cover.medium.jpg",
+    "description": "Trot and Cap'n Bill reach a troubled kingdom where the Scarecrow has a part to play.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "957"
+  },
+  {
+    "slug": "rinkitink-in-oz",
+    "title": "Rinkitink in Oz",
+    "authorName": "L. Frank Baum",
+    "authorSlug": "l-frank-baum",
+    "language": "en",
+    "subjects": [
+      "Oz"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/25581/pg25581.cover.medium.jpg",
+    "description": "Prince Inga sets out to rescue his parents with King Rinkitink and a talking goat.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "25581"
+  },
+  {
+    "slug": "the-lost-princess-of-oz",
+    "title": "The Lost Princess of Oz",
+    "authorName": "L. Frank Baum",
+    "authorSlug": "l-frank-baum",
+    "language": "en",
+    "subjects": [
+      "Oz"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/24459/pg24459.cover.medium.jpg",
+    "description": "When Ozma vanishes, her friends split into search parties across Oz.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "24459"
+  },
+  {
+    "slug": "the-tin-woodman-of-oz",
+    "title": "The Tin Woodman of Oz",
+    "authorName": "L. Frank Baum",
+    "authorSlug": "l-frank-baum",
+    "language": "en",
+    "subjects": [
+      "Oz"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/960/pg960.cover.medium.jpg",
+    "description": "The Tin Woodman sets out to find the sweetheart he left behind.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "960"
+  },
+  {
+    "slug": "the-magic-of-oz",
+    "title": "The Magic of Oz",
+    "authorName": "L. Frank Baum",
+    "authorSlug": "l-frank-baum",
+    "language": "en",
+    "subjects": [
+      "Oz"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/419/pg419.cover.medium.jpg",
+    "description": "A young Munchkin learns a word that can transform living creatures.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "419"
+  },
+  {
+    "slug": "glinda-of-oz",
+    "title": "Glinda of Oz",
+    "authorName": "L. Frank Baum",
+    "authorSlug": "l-frank-baum",
+    "language": "en",
+    "subjects": [
+      "Oz"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/961/pg961.cover.medium.jpg",
+    "description": "Glinda goes to the aid of Dorothy and Ozma when a dispute draws them to a submerged city.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "961"
+  },
+  {
+    "slug": "the-sea-fairies",
+    "title": "The Sea Fairies",
+    "authorName": "L. Frank Baum",
+    "authorSlug": "l-frank-baum",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/4358/pg4358.cover.medium.jpg",
+    "description": "Trot and Cap'n Bill explore the ocean in the company of mermaids.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "4358"
+  },
+  {
+    "slug": "sky-island",
+    "title": "Sky Island",
+    "authorName": "L. Frank Baum",
+    "authorSlug": "l-frank-baum",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/39159/pg39159.cover.medium.jpg",
+    "description": "A flying umbrella carries three travelers to an island divided between two rival peoples.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "39159"
+  },
+  {
+    "slug": "queen-zixi-of-ix",
+    "title": "Queen Zixi of Ix",
+    "authorName": "L. Frank Baum",
+    "authorSlug": "l-frank-baum",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/55737/pg55737.cover.medium.jpg",
+    "description": "A cloak sewn by fairies can grant a wish, if its wearer understands the rules.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "55737"
+  },
+  {
+    "slug": "the-life-and-adventures-of-santa-claus",
+    "title": "The Life and Adventures of Santa Claus",
+    "authorName": "L. Frank Baum",
+    "authorSlug": "l-frank-baum",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/21192/pg21192.cover.medium.jpg",
+    "description": "Baum imagines how a child raised among immortals became a maker of toys.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "21192"
+  },
+  {
+    "slug": "dot-and-tot-of-merryland",
+    "title": "Dot and Tot of Merryland",
+    "authorName": "L. Frank Baum",
+    "authorSlug": "l-frank-baum",
+    "language": "en",
+    "subjects": [
+      "Fantasy"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/37976/pg37976.cover.medium.jpg",
+    "description": "Two children drift down a river into the seven valleys of Merryland.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "37976"
+  },
+  {
+    "slug": "eight-cousins",
+    "title": "Eight Cousins",
+    "authorName": "Louisa May Alcott",
+    "authorSlug": "louisa-may-alcott",
+    "language": "en",
+    "subjects": [
+      "Family life"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/2726/pg2726.cover.medium.jpg",
+    "description": "Rose Campbell enters a household of cousins under the unconventional care of Uncle Alec.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "2726"
+  },
+  {
+    "slug": "rose-in-bloom",
+    "title": "Rose in Bloom",
+    "authorName": "Louisa May Alcott",
+    "authorSlug": "louisa-may-alcott",
+    "language": "en",
+    "subjects": [
+      "Family life"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/2804/pg2804.cover.medium.jpg",
+    "description": "Returning home after travel abroad, Rose Campbell decides how she will use her independence and fortune.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "2804"
+  },
+  {
+    "slug": "under-the-lilacs",
+    "title": "Under the Lilacs",
+    "authorName": "Louisa May Alcott",
+    "authorSlug": "louisa-may-alcott",
+    "language": "en",
+    "subjects": [
+      "Family life"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/3795/pg3795.cover.medium.jpg",
+    "description": "A runaway circus boy and his trained dog find shelter in a country community.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "3795"
+  },
+  {
+    "slug": "jack-and-jill",
+    "title": "Jack and Jill",
+    "authorName": "Louisa May Alcott",
+    "authorSlug": "louisa-may-alcott",
+    "language": "en",
+    "subjects": [
+      "Family life"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/2786/pg2786.cover.medium.jpg",
+    "description": "A sledding accident leaves two friends facing a long recovery with help from their neighbors.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "2786"
+  },
+  {
+    "slug": "hospital-sketches",
+    "title": "Hospital Sketches",
+    "authorName": "Louisa May Alcott",
+    "authorSlug": "louisa-may-alcott",
+    "language": "en",
+    "subjects": [
+      "Civil War nursing"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/3837/pg3837.cover.medium.jpg",
+    "description": "Alcott draws on her Civil War nursing experience to recount daily life in a military hospital.",
+    "genre": "Historical Chronicles & Memoirs",
+    "genreSlug": "history-biography",
+    "genreBadge": "History & Life",
+    "gutenbergId": "3837"
+  },
+  {
+    "slug": "a-garland-for-girls",
+    "title": "A Garland for Girls",
+    "authorName": "Louisa May Alcott",
+    "authorSlug": "louisa-may-alcott",
+    "language": "en",
+    "subjects": [
+      "Family life"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/5830/pg5830.cover.medium.jpg",
+    "description": "A collection of short stories about girls finding friendship and work beyond their familiar circles.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "5830"
+  },
+  {
+    "slug": "flower-fables",
+    "title": "Flower Fables",
+    "authorName": "Louisa May Alcott",
+    "authorSlug": "louisa-may-alcott",
+    "language": "en",
+    "subjects": [
+      "Children's literature"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/163/pg163.cover.medium.jpg",
+    "description": "Fairies, flowers and woodland creatures face moral choices in Alcott's early tales.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "163"
+  },
+  {
+    "slug": "rainbow-valley",
+    "title": "Rainbow Valley",
+    "authorName": "Lucy Maud Montgomery",
+    "authorSlug": "lucy-maud-montgomery",
+    "language": "en",
+    "subjects": [
+      "Canadian fiction"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/5343/pg5343.cover.medium.jpg",
+    "description": "The Blythe children befriend the new minister's children on Prince Edward Island.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "5343"
+  },
+  {
+    "slug": "the-story-girl",
+    "title": "The Story Girl",
+    "authorName": "Lucy Maud Montgomery",
+    "authorSlug": "lucy-maud-montgomery",
+    "language": "en",
+    "subjects": [
+      "Canadian fiction"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/26273/pg26273.cover.medium.jpg",
+    "description": "Cousins spend a summer listening to a gifted young storyteller on a family farm.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "26273"
+  },
+  {
+    "slug": "the-golden-road",
+    "title": "The Golden Road",
+    "authorName": "Lucy Maud Montgomery",
+    "authorSlug": "lucy-maud-montgomery",
+    "language": "en",
+    "subjects": [
+      "Canadian fiction"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/316/pg316.cover.medium.jpg",
+    "description": "The young storytellers of Carlisle return for another season of adventures and a newspaper of their own.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "316"
+  },
+  {
+    "slug": "kilmeny-of-the-orchard",
+    "title": "Kilmeny of the Orchard",
+    "authorName": "Lucy Maud Montgomery",
+    "authorSlug": "lucy-maud-montgomery",
+    "language": "en",
+    "subjects": [
+      "Canadian fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/5341/pg5341.cover.medium.jpg",
+    "description": "A teacher newly arrived on Prince Edward Island meets a young violinist in an orchard.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "5341"
+  },
+  {
+    "slug": "the-blue-castle",
+    "title": "The Blue Castle",
+    "authorName": "Lucy Maud Montgomery",
+    "authorSlug": "lucy-maud-montgomery",
+    "language": "en",
+    "subjects": [
+      "Canadian fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/67979/pg67979.cover.medium.jpg",
+    "description": "Valancy Stirling leaves her restrictive household after receiving unsettling news.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "67979"
+  },
+  {
+    "slug": "the-adventures-of-reddy-fox",
+    "title": "The Adventures of Reddy Fox",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/1825/pg1825.cover.medium.jpg",
+    "description": "Granny Fox teaches Reddy to outthink hunters around the Green Meadows.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "1825"
+  },
+  {
+    "slug": "the-adventures-of-johnny-chuck",
+    "title": "The Adventures of Johnny Chuck",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/5844/pg5844.cover.medium.jpg",
+    "description": "Johnny Chuck leaves his familiar surroundings to make a home of his own.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "5844"
+  },
+  {
+    "slug": "the-adventures-of-peter-cottontail",
+    "title": "The Adventures of Peter Cottontail",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/46866/pg46866.cover.medium.jpg",
+    "description": "Peter Rabbit tries out a grander name while dodging the dangers of the Green Forest.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "46866"
+  },
+  {
+    "slug": "the-adventures-of-unc-billy-possum",
+    "title": "The Adventures of Unc' Billy Possum",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/14732/pg14732.cover.medium.jpg",
+    "description": "An opossum's visits to Farmer Brown's henhouse lead to trouble for his woodland neighbors.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "14732"
+  },
+  {
+    "slug": "the-adventures-of-mr-mocker",
+    "title": "The Adventures of Mr. Mocker",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/11915/pg11915.cover.medium.jpg",
+    "description": "An unfamiliar voice in the forest leaves even the sharp-eared birds guessing.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "11915"
+  },
+  {
+    "slug": "the-adventures-of-jerry-muskrat",
+    "title": "The Adventures of Jerry Muskrat",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/5110/pg5110.cover.medium.jpg",
+    "description": "Jerry Muskrat investigates why the water in the Smiling Pool is falling.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "5110"
+  },
+  {
+    "slug": "the-adventures-of-danny-meadow-mouse",
+    "title": "The Adventures of Danny Meadow Mouse",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/25529/pg25529.cover.medium.jpg",
+    "description": "A small meadow mouse tries to stay a step ahead of the predators that share his field.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "25529"
+  },
+  {
+    "slug": "the-adventures-of-grandfather-frog",
+    "title": "The Adventures of Grandfather Frog",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/14375/pg14375.cover.medium.jpg",
+    "description": "Grandfather Frog ventures away from the familiar safety of the Smiling Pool.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "14375"
+  },
+  {
+    "slug": "the-adventures-of-chatterer-the-red-squirrel",
+    "title": "The Adventures of Chatterer the Red Squirrel",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/37952/pg37952.cover.medium.jpg",
+    "description": "A red squirrel's curiosity and temper complicate his search for food and safety.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "37952"
+  },
+  {
+    "slug": "the-adventures-of-sammy-jay",
+    "title": "The Adventures of Sammy Jay",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/43596/pg43596.cover.medium.jpg",
+    "description": "Sammy Jay's woodland neighbors hear a nighttime caller who sounds just like him.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "43596"
+  },
+  {
+    "slug": "the-adventures-of-buster-bear",
+    "title": "The Adventures of Buster Bear",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/22816/pg22816.cover.medium.jpg",
+    "description": "A bear arrives in the Green Forest, upsetting the routines of its smaller residents.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "22816"
+  },
+  {
+    "slug": "the-adventures-of-old-mr-toad",
+    "title": "The Adventures of Old Mr. Toad",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/12630/pg12630.cover.medium.jpg",
+    "description": "The animals of the Green Forest discover a side of their quiet neighbor they have overlooked.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "12630"
+  },
+  {
+    "slug": "the-adventures-of-prickly-porky",
+    "title": "The Adventures of Prickly Porky",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/15521/pg15521.cover.medium.jpg",
+    "description": "An unfamiliar creature on the hill sets the forest animals trading rumors.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "15521"
+  },
+  {
+    "slug": "the-adventures-of-old-man-coyote",
+    "title": "The Adventures of Old Man Coyote",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/46952/pg46952.cover.medium.jpg",
+    "description": "A newcomer with a haunting voice tests the woodland animals' ability to recognize danger.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "46952"
+  },
+  {
+    "slug": "the-adventures-of-paddy-the-beaver",
+    "title": "The Adventures of Paddy the Beaver",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/2493/pg2493.cover.medium.jpg",
+    "description": "Paddy builds a dam while his neighbors try to understand what is happening to their stream.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "2493"
+  },
+  {
+    "slug": "the-adventures-of-bobby-coon",
+    "title": "The Adventures of Bobby Coon",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/46951/pg46951.cover.medium.jpg",
+    "description": "Bobby Coon finds his comfortable woodland home suddenly threatened.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "46951"
+  },
+  {
+    "slug": "the-adventures-of-jimmy-skunk",
+    "title": "The Adventures of Jimmy Skunk",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/21015/pg21015.cover.medium.jpg",
+    "description": "Jimmy Skunk becomes entangled in a practical joke among the woodland animals.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "21015"
+  },
+  {
+    "slug": "the-adventures-of-bob-white",
+    "title": "The Adventures of Bob White",
+    "authorName": "Thornton W. Burgess",
+    "authorSlug": "thornton-w-burgess",
+    "language": "en",
+    "subjects": [
+      "Animals"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/46950/pg46950.cover.medium.jpg",
+    "description": "A bobwhite and his family make their home amid the hazards of the Green Meadows.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "46950"
+  },
+  {
+    "slug": "the-white-company",
+    "title": "The White Company",
+    "authorName": "Arthur Conan Doyle",
+    "authorSlug": "arthur-conan-doyle",
+    "language": "en",
+    "subjects": [
+      "Historical fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/903/pg903.cover.medium.jpg",
+    "description": "A young man leaves an English abbey and joins a company of archers in medieval France.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "903"
+  },
+  {
+    "slug": "sir-nigel",
+    "title": "Sir Nigel",
+    "authorName": "Arthur Conan Doyle",
+    "authorSlug": "arthur-conan-doyle",
+    "language": "en",
+    "subjects": [
+      "Historical fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/2845/pg2845.cover.medium.jpg",
+    "description": "Young Nigel Loring pursues his ideal of knighthood in the early Hundred Years' War.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "2845"
+  },
+  {
+    "slug": "micah-clarke",
+    "title": "Micah Clarke",
+    "authorName": "Arthur Conan Doyle",
+    "authorSlug": "arthur-conan-doyle",
+    "language": "en",
+    "subjects": [
+      "Historical fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/9504/pg9504.cover.medium.jpg",
+    "description": "A young man from Hampshire joins the rebellion against King James II.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "9504"
+  },
+  {
+    "slug": "the-refugees",
+    "title": "The Refugees",
+    "authorName": "Arthur Conan Doyle",
+    "authorSlug": "arthur-conan-doyle",
+    "language": "en",
+    "subjects": [
+      "Historical fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/11413/pg11413.cover.medium.jpg",
+    "description": "A French guardsman and a Huguenot family face persecution at court and danger across the Atlantic.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "11413"
+  },
+  {
+    "slug": "rodney-stone",
+    "title": "Rodney Stone",
+    "authorName": "Arthur Conan Doyle",
+    "authorSlug": "arthur-conan-doyle",
+    "language": "en",
+    "subjects": [
+      "Historical fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/5148/pg5148.cover.medium.jpg",
+    "description": "A Sussex boy encounters prizefighters and fashionable society in Regency England.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "5148"
+  },
+  {
+    "slug": "the-exploits-of-brigadier-gerard",
+    "title": "The Exploits of Brigadier Gerard",
+    "authorName": "Arthur Conan Doyle",
+    "authorSlug": "arthur-conan-doyle",
+    "language": "en",
+    "subjects": [
+      "Historical fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/11247/pg11247.cover.medium.jpg",
+    "description": "A cavalry officer recounts his own improbable exploits in Napoleon's service.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "11247"
+  },
+  {
+    "slug": "the-adventures-of-gerard",
+    "title": "The Adventures of Gerard",
+    "authorName": "Arthur Conan Doyle",
+    "authorSlug": "arthur-conan-doyle",
+    "language": "en",
+    "subjects": [
+      "Historical fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/8623/pg8623.cover.medium.jpg",
+    "description": "Brigadier Gerard returns with more tales of campaigning across Napoleonic Europe.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "8623"
+  },
+  {
+    "slug": "the-tragedy-of-the-korosko",
+    "title": "The Tragedy of the Korosko",
+    "authorName": "Arthur Conan Doyle",
+    "authorSlug": "arthur-conan-doyle",
+    "language": "en",
+    "subjects": [
+      "Adventure fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/12555/pg12555.cover.medium.jpg",
+    "description": "Travelers on a Nile excursion are taken captive during a desert outing.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "12555"
+  },
+  {
+    "slug": "the-fur-country",
+    "title": "The Fur Country",
+    "authorName": "Jules Verne",
+    "authorSlug": "jules-verne",
+    "language": "en",
+    "subjects": [
+      "Voyages"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/8991/pg8991.cover.medium.jpg",
+    "description": "A trading expedition builds a remote Arctic outpost on unexpectedly unstable ground.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "8991"
+  },
+  {
+    "slug": "the-survivors-of-the-chancellor",
+    "title": "The Survivors of the Chancellor",
+    "authorName": "Jules Verne",
+    "authorSlug": "jules-verne",
+    "language": "en",
+    "subjects": [
+      "Voyages"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/1698/pg1698.cover.medium.jpg",
+    "description": "A passenger keeps a journal as a transatlantic voyage becomes a struggle for survival.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "1698"
+  },
+  {
+    "slug": "the-underground-city",
+    "title": "The Underground City",
+    "authorName": "Jules Verne",
+    "authorSlug": "jules-verne",
+    "language": "en",
+    "subjects": [
+      "Voyages"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/1355/pg1355.cover.medium.jpg",
+    "description": "Strange discoveries draw an engineer back to a supposedly exhausted Scottish coal mine.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "1355"
+  },
+  {
+    "slug": "an-antarctic-mystery",
+    "title": "An Antarctic Mystery",
+    "authorName": "Jules Verne",
+    "authorSlug": "jules-verne",
+    "language": "en",
+    "subjects": [
+      "Voyages"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/10339/pg10339.cover.medium.jpg",
+    "description": "A voyage into Antarctic waters takes up the mystery left by Edgar Allan Poe's Arthur Gordon Pym.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "10339"
+  },
+  {
+    "slug": "dick-sands-the-boy-captain",
+    "title": "Dick Sands, the Boy Captain",
+    "authorName": "Jules Verne",
+    "authorSlug": "jules-verne",
+    "language": "en",
+    "subjects": [
+      "Voyages"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/9150/pg9150.cover.medium.jpg",
+    "description": "A teenage sailor takes command after a disaster aboard a whaling ship.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "9150"
+  },
+  {
+    "slug": "eight-hundred-leagues-on-the-amazon",
+    "title": "Eight Hundred Leagues on the Amazon",
+    "authorName": "Jules Verne",
+    "authorSlug": "jules-verne",
+    "language": "en",
+    "subjects": [
+      "Voyages"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/8981/pg8981.cover.medium.jpg",
+    "description": "A family journeys down the Amazon on an enormous timber raft while a secret threatens the voyage.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "8981"
+  },
+  {
+    "slug": "facing-the-flag",
+    "title": "Facing the Flag",
+    "authorName": "Jules Verne",
+    "authorSlug": "jules-verne",
+    "language": "en",
+    "subjects": [
+      "Voyages"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/11556/pg11556.cover.medium.jpg",
+    "description": "An inventor and his attendant disappear amid a struggle over a powerful new weapon.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "11556"
+  },
+  {
+    "slug": "mistress-branican",
+    "title": "Mistress Branican",
+    "authorName": "Jules Verne",
+    "authorSlug": "jules-verne",
+    "language": "en",
+    "subjects": [
+      "Voyages"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/17914/pg17914.cover.medium.jpg",
+    "description": "Dolly Branican organizes a search for her husband after his ship disappears in the Pacific.",
+    "genre": "Epic Adventure & Sea Voyages",
+    "genreSlug": "adventure",
+    "genreBadge": "Adventure",
+    "gutenbergId": "17914"
+  },
+  {
+    "slug": "the-war-in-the-air",
+    "title": "The War in the Air",
+    "authorName": "H.G. Wells",
+    "authorSlug": "h-g-wells",
+    "language": "en",
+    "subjects": [
+      "Speculative fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/780/pg780.cover.medium.jpg",
+    "description": "A bicycle mechanic finds himself aboard an airship as an international war breaks out.",
+    "genre": "Science Fiction & Speculative Fiction",
+    "genreSlug": "sci-fi",
+    "genreBadge": "Sci-Fi",
+    "gutenbergId": "780"
+  },
+  {
+    "slug": "the-wonderful-visit",
+    "title": "The Wonderful Visit",
+    "authorName": "H.G. Wells",
+    "authorSlug": "h-g-wells",
+    "language": "en",
+    "subjects": [
+      "Speculative fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/33913/pg33913.cover.medium.jpg",
+    "description": "An English vicar shelters an unusual visitor whose presence unsettles the village.",
+    "genre": "Science Fiction & Speculative Fiction",
+    "genreSlug": "sci-fi",
+    "genreBadge": "Sci-Fi",
+    "gutenbergId": "33913"
+  },
+  {
+    "slug": "the-sea-lady",
+    "title": "The Sea Lady",
+    "authorName": "H.G. Wells",
+    "authorSlug": "h-g-wells",
+    "language": "en",
+    "subjects": [
+      "Speculative fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/35920/pg35920.cover.medium.jpg",
+    "description": "A mermaid enters an English seaside social circle with an agenda of her own.",
+    "genre": "Science Fiction & Speculative Fiction",
+    "genreSlug": "sci-fi",
+    "genreBadge": "Sci-Fi",
+    "gutenbergId": "35920"
+  },
+  {
+    "slug": "tales-of-space-and-time",
+    "title": "Tales of Space and Time",
+    "authorName": "H.G. Wells",
+    "authorSlug": "h-g-wells",
+    "language": "en",
+    "subjects": [
+      "Speculative fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/27365/pg27365.cover.medium.jpg",
+    "description": "Short speculative stories range from the prehistoric past to imagined futures.",
+    "genre": "Science Fiction & Speculative Fiction",
+    "genreSlug": "sci-fi",
+    "genreBadge": "Sci-Fi",
+    "gutenbergId": "27365"
+  },
+  {
+    "slug": "the-plattner-story-and-others",
+    "title": "The Plattner Story and Others",
+    "authorName": "H.G. Wells",
+    "authorSlug": "h-g-wells",
+    "language": "en",
+    "subjects": [
+      "Speculative fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/42989/pg42989.cover.medium.jpg",
+    "description": "An experiment sends a science teacher into another dimension in the opening tale of this collection.",
+    "genre": "Science Fiction & Speculative Fiction",
+    "genreSlug": "sci-fi",
+    "genreBadge": "Sci-Fi",
+    "gutenbergId": "42989"
+  },
+  {
+    "slug": "the-shuttle",
+    "title": "The Shuttle",
+    "authorName": "Frances Hodgson Burnett",
+    "authorSlug": "frances-hodgson-burnett",
+    "language": "en",
+    "subjects": [
+      "Fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/506/pg506.cover.medium.jpg",
+    "description": "An American woman visits her estranged sister at an English estate and uncovers a troubled marriage.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "506"
+  },
+  {
+    "slug": "a-lady-of-quality",
+    "title": "A Lady of Quality",
+    "authorName": "Frances Hodgson Burnett",
+    "authorSlug": "frances-hodgson-burnett",
+    "language": "en",
+    "subjects": [
+      "Fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/1550/pg1550.cover.medium.jpg",
+    "description": "Clorinda Wildairs attempts to shape her own future in aristocratic England.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "1550"
+  },
+  {
+    "slug": "the-head-of-the-house-of-coombe",
+    "title": "The Head of the House of Coombe",
+    "authorName": "Frances Hodgson Burnett",
+    "authorSlug": "frances-hodgson-burnett",
+    "language": "en",
+    "subjects": [
+      "Fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/6491/pg6491.cover.medium.jpg",
+    "description": "A London household's glittering social life conceals the isolation of a young child.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "6491"
+  },
+  {
+    "slug": "robin",
+    "title": "Robin",
+    "authorName": "Frances Hodgson Burnett",
+    "authorSlug": "frances-hodgson-burnett",
+    "language": "en",
+    "subjects": [
+      "Fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/18945/pg18945.cover.medium.jpg",
+    "description": "The sequel to The Head of the House of Coombe follows Robin into the upheaval of the First World War.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "18945"
+  },
+  {
+    "slug": "the-lost-prince",
+    "title": "The Lost Prince",
+    "authorName": "Frances Hodgson Burnett",
+    "authorSlug": "frances-hodgson-burnett",
+    "language": "en",
+    "subjects": [
+      "Children's literature"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/384/pg384.cover.medium.jpg",
+    "description": "Two boys undertake a secret mission connected to the displaced rulers of a European kingdom.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "384"
+  },
+  {
+    "slug": "the-dawn-of-a-to-morrow",
+    "title": "The Dawn of a To-morrow",
+    "authorName": "Frances Hodgson Burnett",
+    "authorSlug": "frances-hodgson-burnett",
+    "language": "en",
+    "subjects": [
+      "Fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/460/pg460.cover.medium.jpg",
+    "description": "An unexpected meeting in London changes the course of a despairing man's morning.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "460"
+  },
+  {
+    "slug": "a-fair-barbarian",
+    "title": "A Fair Barbarian",
+    "authorName": "Frances Hodgson Burnett",
+    "authorSlug": "frances-hodgson-burnett",
+    "language": "en",
+    "subjects": [
+      "Fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/9487/pg9487.cover.medium.jpg",
+    "description": "An American visitor unsettles a small English town's ideas about manners and marriage.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "9487"
+  },
+  {
+    "slug": "the-land-of-the-blue-flower",
+    "title": "The Land of the Blue Flower",
+    "authorName": "Frances Hodgson Burnett",
+    "authorSlug": "frances-hodgson-burnett",
+    "language": "en",
+    "subjects": [
+      "Children's literature"
+    ],
+    "audienceLevel": "children",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/5302/pg5302.cover.medium.jpg",
+    "description": "A young king seeks a way to govern his people through peace and attention to the natural world.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "5302"
+  },
+  {
+    "slug": "sylvias-lovers",
+    "title": "Sylvia's Lovers",
+    "authorName": "Elizabeth Gaskell",
+    "authorSlug": "elizabeth-gaskell",
+    "language": "en",
+    "subjects": [
+      "English fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/4537/pg4537.cover.medium.jpg",
+    "description": "Press gangs and the whaling trade shape a young woman's future in a Yorkshire port.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "4537"
+  },
+  {
+    "slug": "cousin-phillis",
+    "title": "Cousin Phillis",
+    "authorName": "Elizabeth Gaskell",
+    "authorSlug": "elizabeth-gaskell",
+    "language": "en",
+    "subjects": [
+      "English fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/4268/pg4268.cover.medium.jpg",
+    "description": "A railway worker recalls a friendship that changed life on his cousin's farm.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "4268"
+  },
+  {
+    "slug": "the-moorland-cottage",
+    "title": "The Moorland Cottage",
+    "authorName": "Elizabeth Gaskell",
+    "authorSlug": "elizabeth-gaskell",
+    "language": "en",
+    "subjects": [
+      "English fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/11371/pg11371.cover.medium.jpg",
+    "description": "Family expectations fall unevenly on a brother and sister growing up in a country cottage.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "11371"
+  },
+  {
+    "slug": "my-lady-ludlow",
+    "title": "My Lady Ludlow",
+    "authorName": "Elizabeth Gaskell",
+    "authorSlug": "elizabeth-gaskell",
+    "language": "en",
+    "subjects": [
+      "English fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/2524/pg2524.cover.medium.jpg",
+    "description": "An elderly narrator remembers an aristocratic household facing social change.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "2524"
+  },
+  {
+    "slug": "round-the-sofa",
+    "title": "Round the Sofa",
+    "authorName": "Elizabeth Gaskell",
+    "authorSlug": "elizabeth-gaskell",
+    "language": "en",
+    "subjects": [
+      "English fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/2533/pg2533.cover.medium.jpg",
+    "description": "A circle of visitors shares stories around an invalid's sofa.",
+    "genre": "Romance, Society & Manners",
+    "genreSlug": "romance-society",
+    "genreBadge": "Romance",
+    "gutenbergId": "2533"
+  },
+  {
+    "slug": "the-clicking-of-cuthbert",
+    "title": "The Clicking of Cuthbert",
+    "authorName": "P.G. Wodehouse",
+    "authorSlug": "p-g-wodehouse",
+    "language": "en",
+    "subjects": [
+      "Humorous fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/7028/pg7028.cover.medium.jpg",
+    "description": "The Oldest Member of a golf club explains how the game complicates love and ambition.",
+    "genre": "Wit, Satire & Timeless Comedy",
+    "genreSlug": "wit-satire",
+    "genreBadge": "Wit & Satire",
+    "gutenbergId": "7028"
+  },
+  {
+    "slug": "the-adventures-of-sally",
+    "title": "The Adventures of Sally",
+    "authorName": "P.G. Wodehouse",
+    "authorSlug": "p-g-wodehouse",
+    "language": "en",
+    "subjects": [
+      "Humorous fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/7464/pg7464.cover.medium.jpg",
+    "description": "A young American woman's inheritance entangles her in theatrical ventures and family schemes.",
+    "genre": "Wit, Satire & Timeless Comedy",
+    "genreSlug": "wit-satire",
+    "genreBadge": "Wit & Satire",
+    "gutenbergId": "7464"
+  },
+  {
+    "slug": "the-girl-on-the-boat",
+    "title": "The Girl on the Boat",
+    "authorName": "P.G. Wodehouse",
+    "authorSlug": "p-g-wodehouse",
+    "language": "en",
+    "subjects": [
+      "Humorous fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/20717/pg20717.cover.medium.jpg",
+    "description": "Mistaken identities and uncertain engagements follow a group of travelers from an Atlantic crossing.",
+    "genre": "Wit, Satire & Timeless Comedy",
+    "genreSlug": "wit-satire",
+    "genreBadge": "Wit & Satire",
+    "gutenbergId": "20717"
+  },
+  {
+    "slug": "a-damsel-in-distress",
+    "title": "A Damsel in Distress",
+    "authorName": "P.G. Wodehouse",
+    "authorSlug": "p-g-wodehouse",
+    "language": "en",
+    "subjects": [
+      "Humorous fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/2233/pg2233.cover.medium.jpg",
+    "description": "An American composer becomes embroiled in romantic confusion at an English castle.",
+    "genre": "Wit, Satire & Timeless Comedy",
+    "genreSlug": "wit-satire",
+    "genreBadge": "Wit & Satire",
+    "gutenbergId": "2233"
+  },
+  {
+    "slug": "the-little-nugget",
+    "title": "The Little Nugget",
+    "authorName": "P.G. Wodehouse",
+    "authorSlug": "p-g-wodehouse",
+    "language": "en",
+    "subjects": [
+      "Humorous fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/6683/pg6683.cover.medium.jpg",
+    "description": "Rival schemes converge on a boarding school attended by a wealthy man's son.",
+    "genre": "Wit, Satire & Timeless Comedy",
+    "genreSlug": "wit-satire",
+    "genreBadge": "Wit & Satire",
+    "gutenbergId": "6683"
+  },
+  {
+    "slug": "piccadilly-jim",
+    "title": "Piccadilly Jim",
+    "authorName": "P.G. Wodehouse",
+    "authorSlug": "p-g-wodehouse",
+    "language": "en",
+    "subjects": [
+      "Humorous fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/2005/pg2005.cover.medium.jpg",
+    "description": "A young American tries to start over while his reputation and a mistaken identity follow him.",
+    "genre": "Wit, Satire & Timeless Comedy",
+    "genreSlug": "wit-satire",
+    "genreBadge": "Wit & Satire",
+    "gutenbergId": "2005"
+  },
+  {
+    "slug": "uneasy-money",
+    "title": "Uneasy Money",
+    "authorName": "P.G. Wodehouse",
+    "authorSlug": "p-g-wodehouse",
+    "language": "en",
+    "subjects": [
+      "Humorous fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/6684/pg6684.cover.medium.jpg",
+    "description": "An unexpected inheritance puts an English lord in an awkward position with an American family.",
+    "genre": "Wit, Satire & Timeless Comedy",
+    "genreSlug": "wit-satire",
+    "genreBadge": "Wit & Satire",
+    "gutenbergId": "6684"
+  },
+  {
+    "slug": "indiscretions-of-archie",
+    "title": "Indiscretions of Archie",
+    "authorName": "P.G. Wodehouse",
+    "authorSlug": "p-g-wodehouse",
+    "language": "en",
+    "subjects": [
+      "Humorous fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/3756/pg3756.cover.medium.jpg",
+    "description": "A well-meaning Englishman repeatedly disrupts his new father-in-law's New York hotel.",
+    "genre": "Wit, Satire & Timeless Comedy",
+    "genreSlug": "wit-satire",
+    "genreBadge": "Wit & Satire",
+    "gutenbergId": "3756"
+  },
+  {
+    "slug": "the-intrusion-of-jimmy",
+    "title": "The Intrusion of Jimmy",
+    "authorName": "P.G. Wodehouse",
+    "authorSlug": "p-g-wodehouse",
+    "language": "en",
+    "subjects": [
+      "Humorous fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/4075/pg4075.cover.medium.jpg",
+    "description": "A boast about burglary takes Jimmy Pitt from New York to an English country house.",
+    "genre": "Wit, Satire & Timeless Comedy",
+    "genreSlug": "wit-satire",
+    "genreBadge": "Wit & Satire",
+    "gutenbergId": "4075"
+  },
+  {
+    "slug": "love-among-the-chickens",
+    "title": "Love Among the Chickens",
+    "authorName": "P.G. Wodehouse",
+    "authorSlug": "p-g-wodehouse",
+    "language": "en",
+    "subjects": [
+      "Humorous fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/26579/pg26579.cover.medium.jpg",
+    "description": "A writer joins a friend's poultry farm and finds that both farming and courtship require more planning.",
+    "genre": "Wit, Satire & Timeless Comedy",
+    "genreSlug": "wit-satire",
+    "genreBadge": "Wit & Satire",
+    "gutenbergId": "26579"
+  },
+  {
+    "slug": "the-man-upstairs-and-other-stories",
+    "title": "The Man Upstairs and Other Stories",
+    "authorName": "P.G. Wodehouse",
+    "authorSlug": "p-g-wodehouse",
+    "language": "en",
+    "subjects": [
+      "Humorous fiction"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/6768/pg6768.cover.medium.jpg",
+    "description": "Comic short stories follow the complications of love, work and misunderstandings.",
+    "genre": "Wit, Satire & Timeless Comedy",
+    "genreSlug": "wit-satire",
+    "genreBadge": "Wit & Satire",
+    "gutenbergId": "6768"
+  },
+  {
+    "slug": "the-gardener",
+    "title": "The Gardener",
+    "authorName": "Rabindranath Tagore",
+    "authorSlug": "rabindranath-tagore",
+    "language": "en",
+    "subjects": [
+      "Indian literature"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/6686/pg6686.cover.medium.jpg",
+    "description": "Short lyric poems explore love through conversations, meetings and partings.",
+    "genre": "Poetry, Epics & Classical Verse",
+    "genreSlug": "poetry-verse",
+    "genreBadge": "Poetry & Epics",
+    "gutenbergId": "6686"
+  },
+  {
+    "slug": "fruit-gathering",
+    "title": "Fruit-Gathering",
+    "authorName": "Rabindranath Tagore",
+    "authorSlug": "rabindranath-tagore",
+    "language": "en",
+    "subjects": [
+      "Indian literature"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/6522/pg6522.cover.medium.jpg",
+    "description": "Tagore's poems reflect on devotion, loss and the passage of time.",
+    "genre": "Poetry, Epics & Classical Verse",
+    "genreSlug": "poetry-verse",
+    "genreBadge": "Poetry & Epics",
+    "gutenbergId": "6522"
+  },
+  {
+    "slug": "stray-birds",
+    "title": "Stray Birds",
+    "authorName": "Rabindranath Tagore",
+    "authorSlug": "rabindranath-tagore",
+    "language": "en",
+    "subjects": [
+      "Indian literature"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/6524/pg6524.cover.medium.jpg",
+    "description": "Brief poetic observations draw on birds, trees, clouds and changing light.",
+    "genre": "Poetry, Epics & Classical Verse",
+    "genreSlug": "poetry-verse",
+    "genreBadge": "Poetry & Epics",
+    "gutenbergId": "6524"
+  },
+  {
+    "slug": "the-fugitive",
+    "title": "The Fugitive",
+    "authorName": "Rabindranath Tagore",
+    "authorSlug": "rabindranath-tagore",
+    "language": "en",
+    "subjects": [
+      "Indian literature"
+    ],
+    "audienceLevel": "unknown",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/7971/pg7971.cover.medium.jpg",
+    "description": "A collection of lyric and dramatic poems by Rabindranath Tagore.",
+    "genre": "Poetry, Epics & Classical Verse",
+    "genreSlug": "poetry-verse",
+    "genreBadge": "Poetry & Epics",
+    "gutenbergId": "7971"
+  }
+]

@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { getDatabase, works, editions, authors, workAuthors, subjects, workSubjects, curatedLists, curatedListItems, externalIds } from "./index";
 import { runMigrations } from "./migrate";
+import expansion from "../catalog/gutenberg-100.json";
 import additions from "../catalog/gutenberg-additions.json";
 import originalBooks from "../catalog/books-500.json";
 import { CATALOG_GENRES } from "../catalog/books-500";
@@ -10,9 +11,12 @@ const subjectKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "
 export async function runSeed() {
   await seedBatch("books-500-v1", originalBooks);
   await seedBatch("gutenberg-additions-v1", additions);
+  await seedBatch("gutenberg-100-v1", expansion);
 }
 
-type SeedBook = Omit<(typeof originalBooks)[number], "pages" | "openLibraryWorkId"> & { openLibraryWorkId?: string; pages?: number };
+type SeedBook = Omit<(typeof originalBooks)[number], "pages" | "openLibraryWorkId" | "authorBio" | "year" | "curatorNote"> & {
+  openLibraryWorkId?: string; pages?: number; authorBio?: string; year?: number; curatorNote?: string;
+};
 
 async function seedBatch(name: string, books: SeedBook[]) {
   const db = await getDatabase();
@@ -30,7 +34,7 @@ async function seedBatch(name: string, books: SeedBook[]) {
       slug: g.slug, title: g.name, description: g.subtitle,
     }))).onConflictDoNothing();
     const authorValues = new Map(books.map(b => [b.authorSlug, {
-      slug: b.authorSlug, name: b.authorName, bio: b.authorBio, bioSource: "Community Literary Encyclopedia",
+      slug: b.authorSlug, name: b.authorName, bio: b.authorBio, bioSource: b.authorBio ? "Community Literary Encyclopedia" : undefined,
     }]));
     await tx.insert(authors).values([...authorValues.values()]).onConflictDoNothing();
     const subjectValues = new Map<string, typeof subjects.$inferInsert>();
