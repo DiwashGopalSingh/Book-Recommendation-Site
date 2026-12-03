@@ -20,6 +20,7 @@ export async function GET(req: NextRequest) {
     const startTime = Date.now();
     const data = await searchCatalog({
       query,
+      fullText: searchParams.get("fullText") === "1",
       audienceLevel,
       subject,
       sortBy,

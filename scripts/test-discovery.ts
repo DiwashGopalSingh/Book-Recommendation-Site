@@ -186,6 +186,12 @@ async function checkDiscovery() {
     const similar = await recommendations.GET(new NextRequest(url + "?slug=" + first.slug));
     assert.equal((await similar.json()).similar[0].slug, second.slug);
     await runSeed();
+    const readable = await find("fullText=1&limit=500");
+    assert.ok(readable.total > 0 && readable.total < (await find("limit=1")).total);
+    assert.ok(readable.books.every((book: { hasFullText: boolean }) => book.hasFullText));
+    assert.equal((await find("q=Moby%20Dick&fullText=1")).books[0].slug, "moby-dick");
+    assert.equal((await find("q=Test%20Almanac&fullText=1")).total, 0);
+    assert.equal((await find("fullText=1&limit=1&offset=1")).books[0].slug, readable.books[1].slug);
     const workCount = await db.$count(schema.works);
     assert.equal(workCount, 503); // 500 seed slugs, plus three test-only works
     assert.equal(await db.$count(schema.editions), 500);

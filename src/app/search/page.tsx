@@ -54,6 +54,14 @@ function SearchPageContent() {
   const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
   const [audience, setAudience] = useState(initialAudience);
   const [subject, setSubject] = useState(initialSubject);
+  const fullText = searchParams.get("fullText") === "1";
+  function changeFullText(enabled: boolean) {
+    const params = new URLSearchParams(window.location.search);
+    if (enabled) params.set("fullText", "1");
+    else params.delete("fullText");
+    window.history.replaceState(null, "", params.size ? `/search?${params}` : "/search");
+    setPage(0);
+  }
   const [page, setPage] = useState(0);
   const [searchError, setSearchError] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -81,6 +89,7 @@ function SearchPageContent() {
     setSearchError(false);
 
     const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(page * PAGE_SIZE) });
+    if (fullText) params.set("fullText", "1");
     if (debouncedQuery) params.set("q", debouncedQuery);
     if (audience && audience !== "all") params.set("audience", audience);
     if (subject && subject !== "All Subjects") params.set("subject", subject);
@@ -112,7 +121,7 @@ function SearchPageContent() {
     return () => {
       isCurrent = false;
     };
-  }, [debouncedQuery, audience, subject, page, retry]);
+  }, [debouncedQuery, audience, subject, fullText, page, retry]);
 
   useEffect(() => {
     let active = true;
@@ -239,6 +248,10 @@ function SearchPageContent() {
               </button>
             ))}
           </div>
+          <label className="flex w-fit cursor-pointer items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={fullText} onChange={event => changeFullText(event.target.checked)} />
+            Full text available
+          </label>
         </div>
 
         {/* Floating Toast */}
@@ -271,10 +284,11 @@ function SearchPageContent() {
               <BookOpen className="w-12 h-12 text-[var(--muted)] mx-auto mb-4 stroke-[1.5]" />
               <h3 className="font-serif text-2xl font-bold mb-2">No exact match for &quot;{query}&quot;</h3>
               <p className="text-sm text-[var(--muted)] leading-relaxed">
-                We couldn&apos;t find an exact title matching that query with current filters. Here are recommended landmark classics from our curated collection:
+                Try another title or change your search filters.
               </p>
               <button
                 onClick={() => {
+                  changeFullText(false);
                   setQuery("");
                   setAudience("all");
                   setSubject("All Subjects");
@@ -394,6 +408,7 @@ function SearchPageContent() {
                         <p className="text-xs text-[var(--muted)] line-clamp-1 mt-0.5">
                           {book.authorName} · {book.firstPublishYear || "Classic"}
                         </p>
+                        <span className="text-xs text-[var(--muted)]">{book.hasFullText ? "Full text available" : "Editorial notes only"}</span>
                       </div>
 
                       {/* Shelf Action */}

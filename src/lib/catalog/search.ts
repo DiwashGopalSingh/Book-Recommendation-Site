@@ -1,6 +1,9 @@
 import { getDiscoveryBooks, type DiscoveryBook } from "./discovery";
 import { getSimilarBooks, SimilarBookMatch } from "@/lib/recommend/engine";
 
+import { and, eq, ne } from "drizzle-orm";
+import { externalIds, getDatabase } from "@/lib/db";
+
 export interface SearchResultBook {
   id: string;
   slug: string;
@@ -17,10 +20,12 @@ export interface SearchResultBook {
   genre: string;
   genreBadge: string;
   genreSlug: string;
+  hasFullText: boolean;
   relevanceScore?: number;
 }
 
 export interface SearchFilters {
+  fullText?: boolean;
   query?: string;
   audienceLevel?: string;
   subject?: string;
@@ -56,7 +61,15 @@ export async function searchCatalog(filters: SearchFilters): Promise<{
   if (rawQuery && !cleanQ) return { books: [], total: 0, recommendations: [] };
   const isSingleLetter = rawQuery.length === 1 && /[a-z0-9]/.test(rawQuery);
 
-  const catalog = await getDiscoveryBooks();
+  const db = await getDatabase();
+  const [books, identifiers] = await Promise.all([
+    getDiscoveryBooks(undefined, db),
+    db.select({ workId: externalIds.entityId }).from(externalIds).where(and(
+      eq(externalIds.entityType, "work"), eq(externalIds.source, "gutenberg"), ne(externalIds.externalId, "")
+    )),
+  ]);
+  const readableIds = new Set(identifiers.map(row => row.workId));
+  const catalog = filters.fullText ? books.filter(book => readableIds.has(book.id)) : books;
   const candidates: { book: DiscoveryBook; score: number }[] = [];
 
   for (const b of catalog) {
@@ -188,6 +201,7 @@ export async function searchCatalog(filters: SearchFilters): Promise<{
     genre: book.genre,
     genreBadge: book.genreBadge,
     genreSlug: book.genreSlug,
+    hasFullText: readableIds.has(book.id),
     relevanceScore: score,
   }));
 
