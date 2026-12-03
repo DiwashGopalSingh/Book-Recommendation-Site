@@ -192,10 +192,11 @@ async function checkDiscovery() {
     assert.equal((await find("q=Moby%20Dick&fullText=1")).books[0].slug, "moby-dick");
     assert.equal((await find("q=Test%20Almanac&fullText=1")).total, 0);
     assert.equal((await find("fullText=1&limit=1&offset=1")).books[0].slug, readable.books[1].slug);
+    assert.equal((await find("q=The%20Golden%20Threshold&fullText=1")).books[0].authorName, "Sarojini Naidu");
     const workCount = await db.$count(schema.works);
-    assert.equal(workCount, 503); // 500 seed slugs, plus three test-only works
-    assert.equal(await db.$count(schema.editions), 500);
-    assert.equal(await db.$count(schema.curatedListItems), 500);
+    assert.equal(workCount, 507); // 504 seed slugs, plus three test-only works
+    assert.equal(await db.$count(schema.editions), 504);
+    assert.equal(await db.$count(schema.curatedListItems), 504);
     const book = (await getBookBySlug("moby-dick"))?.work;
     assert.ok(book);
     const freshBook = (await getBookBySlug("dracula"))?.work;
@@ -206,12 +207,12 @@ async function checkDiscovery() {
     await db.update(schema.works).set({ title: "Catalog edit" }).where(eq(schema.works.id, book.id));
     await runSeed();
     assert.equal(await db.$count(schema.works), workCount);
-    assert.equal(await db.$count(schema.editions), 500);
-    assert.equal(await db.$count(schema.curatedListItems), 500);
+    assert.equal(await db.$count(schema.editions), 504);
+    assert.equal(await db.$count(schema.curatedListItems), 504);
     assert.equal((await find("q=Catalog%20edit")).books[0].slug, book.slug);
     assert.equal((await getAllShelvedBooks(reader.id, book.id))[0].title, "Catalog edit");
     const shelves = await (await genres.GET()).json();
-    assert.equal(shelves.totalBooks, 502);
+    assert.equal(shelves.totalBooks, workCount - 1);
     assert.ok(shelves.shelves.some((s: { books: { title: string }[] }) => s.books.some(b => b.title === "Catalog edit")));
     const featuredSlug = shelves.featuredBooks[0].id;
     const [otherReader] = await db.insert(schema.users).values({ displayName: "Second reader" }).returning();

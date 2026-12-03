@@ -1,18 +1,26 @@
 import { sql } from "drizzle-orm";
 import { getDatabase, works, editions, authors, workAuthors, subjects, workSubjects, curatedLists, curatedListItems, externalIds } from "./index";
 import { runMigrations } from "./migrate";
-import books from "../catalog/books-500.json";
+import additions from "../catalog/gutenberg-additions.json";
+import originalBooks from "../catalog/books-500.json";
 import { CATALOG_GENRES } from "../catalog/books-500";
 
 const subjectKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 export async function runSeed() {
+  await seedBatch("books-500-v1", originalBooks);
+  await seedBatch("gutenberg-additions-v1", additions);
+}
+
+type SeedBook = Omit<(typeof originalBooks)[number], "pages" | "openLibraryWorkId"> & { openLibraryWorkId?: string; pages?: number };
+
+async function seedBatch(name: string, books: SeedBook[]) {
   const db = await getDatabase();
   await db.transaction(async tx => {
     // Serialize first-time initialization and record completion in the same transaction as the books.
     await tx.execute(sql`lock table works in share row exclusive mode`);
     await tx.execute(sql`create table if not exists drizzle.catalog_seeds (name text primary key)`);
-    const marker = await tx.execute(sql`insert into drizzle.catalog_seeds values ('books-500-v1')
+    const marker = await tx.execute(sql`insert into drizzle.catalog_seeds values (${name})
       on conflict do nothing returning name`);
     // Drivers return either a row list (Postgres.js) or a result with rows (PGlite).
     const rows = Array.isArray(marker) ? marker : (marker as { rows: unknown[] }).rows;
@@ -49,7 +57,10 @@ export async function runSeed() {
     const authorLinks: (typeof workAuthors.$inferInsert)[] = [];
     const subjectLinks: (typeof workSubjects.$inferInsert)[] = [];
     const identifiers: (typeof externalIds.$inferInsert)[] = [];
-    const positions = new Map<string,number>();
+    const positions = new Map<string, number>();
+    for (const item of await tx.select({ list: curatedListItems.listId, position: curatedListItems.position }).from(curatedListItems)) {
+      positions.set(item.list, Math.max(positions.get(item.list) ?? 0, item.position + 1));
+    }
     for (const b of books) {
       const workId = workIds.get(b.slug)!;
       const listId = listIds.get(b.genreSlug)!;
@@ -57,7 +68,8 @@ export async function runSeed() {
       positions.set(listId, position + 1);
       if (!hasMembership.has(workId + "/" + listId)) listRows.push({workId, listId, position, note: b.curatorNote});
       if (!hasEdition.has(workId)) editionRows.push({workId, pageCount: b.pages, coverUrl: b.coverUrl, language: b.language,
-        coverSource: "openlibrary_archive", coverAttribution: "Public Domain / Open Library"});
+        coverSource: b.coverUrl.startsWith("https://www.gutenberg.org/") ? "gutenberg" : "openlibrary_archive",
+        coverAttribution: b.coverUrl.startsWith("https://www.gutenberg.org/") ? "Project Gutenberg" : "Public Domain / Open Library"});
       authorLinks.push({workId, authorId: authorIds.get(b.authorSlug)!});
       for (const name of new Set([...b.subjects, b.genre])) {
         const subjectId = subjectIds.get(subjectKey(name));

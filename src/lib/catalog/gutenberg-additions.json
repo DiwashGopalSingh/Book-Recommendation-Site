@@ -1,0 +1,87 @@
+[
+  {
+    "slug": "the-golden-threshold",
+    "title": "The Golden Threshold",
+    "authorName": "Sarojini Naidu",
+    "authorSlug": "sarojini-naidu",
+    "authorBio": "Indian poet whose English verse draws on the sounds and scenes of everyday life.",
+    "year": 1905,
+    "language": "en",
+    "subjects": [
+      "Indian poetry",
+      "Folk songs"
+    ],
+    "audienceLevel": "all",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/680/pg680.cover.medium.jpg",
+    "description": "Weavers, bangle sellers and wandering singers lend their voices to Naidu's first collection of poems.",
+    "curatorNote": "Read Indian Weavers aloud to hear how its rhythm follows the three stages of a life.",
+    "genre": "Poetry, Epics & Classical Verse",
+    "genreSlug": "poetry-verse",
+    "genreBadge": "Poetry & Epics",
+    "gutenbergId": "680"
+  },
+  {
+    "slug": "the-crescent-moon",
+    "title": "The Crescent Moon",
+    "authorName": "Rabindranath Tagore",
+    "authorSlug": "rabindranath-tagore",
+    "authorBio": "Bengali polymath, poet, musician, and philosopher who became the first non-European to win the Nobel Prize in Literature in 1913.",
+    "year": 1913,
+    "language": "en",
+    "subjects": [
+      "Indian poetry",
+      "Childhood"
+    ],
+    "audienceLevel": "all",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/6520/pg6520.cover.medium.jpg",
+    "description": "Tagore follows children from the family courtyard to imaginary kingdoms in these short prose poems.",
+    "curatorNote": "Start with Paper Boats, where a child's game becomes a letter to an unknown reader.",
+    "genre": "Poetry, Epics & Classical Verse",
+    "genreSlug": "poetry-verse",
+    "genreBadge": "Poetry & Epics",
+    "gutenbergId": "6520"
+  },
+  {
+    "slug": "the-enchanted-castle",
+    "title": "The Enchanted Castle",
+    "authorName": "E. Nesbit",
+    "authorSlug": "e-nesbit",
+    "authorBio": "English author and poet whose innovative modern children's books pioneered contemporary adventure realism and fantasy.",
+    "year": 1907,
+    "language": "en",
+    "subjects": [
+      "Fantasy",
+      "Magic"
+    ],
+    "audienceLevel": "all",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/3536/pg3536.cover.medium.jpg",
+    "description": "Three siblings exploring a castle meet a girl with a ring whose magic is much harder to undo than to summon.",
+    "curatorNote": "Watch how a game of make-believe turns into a problem the children must solve together.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "3536"
+  },
+  {
+    "slug": "the-patchwork-girl-of-oz",
+    "title": "The Patchwork Girl of Oz",
+    "authorName": "L. Frank Baum",
+    "authorSlug": "l-frank-baum",
+    "authorBio": "American author whose fourteen Oz fantasy books created the first great, distinctly American modern fairy tale realm.",
+    "year": 1913,
+    "language": "en",
+    "subjects": [
+      "Fantasy",
+      "Oz",
+      "Quests"
+    ],
+    "audienceLevel": "all",
+    "coverUrl": "https://www.gutenberg.org/cache/epub/955/pg955.cover.medium.jpg",
+    "description": "When a spell turns his uncle to stone, Ojo sets off across Oz with Scraps, a newly awakened patchwork girl.",
+    "curatorNote": "Scraps has been sewn for a particular job, but she has her own ideas about who she will become.",
+    "genre": "Children's & Young Adult Classics",
+    "genreSlug": "childrens-ya",
+    "genreBadge": "Children's & YA",
+    "gutenbergId": "955"
+  }
+]

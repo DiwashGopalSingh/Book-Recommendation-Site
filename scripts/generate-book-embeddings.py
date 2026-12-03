@@ -45,6 +45,8 @@ def build_embeddings():
     print(f"Loading books from {BOOKS_JSON}...")
     with open(BOOKS_JSON, "r", encoding="utf-8") as f:
         books = json.load(f)
+    with open(os.path.join(os.path.dirname(BOOKS_JSON), "gutenberg-additions.json"), encoding="utf-8") as f:
+        books.extend(json.load(f))
 
     print(f"Loaded {len(books)} books. Building vocabulary and TF-IDF representations...")
 

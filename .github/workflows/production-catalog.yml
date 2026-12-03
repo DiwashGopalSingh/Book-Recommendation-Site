@@ -22,3 +22,11 @@ jobs:
                 ((.ratingCount == 0 and .rating == null) or
                  (.ratingCount > 0 and (.rating | type) == "number" and .rating >= 0 and .rating <= 5)))
           ' "$RUNNER_TEMP/catalog.json"
+      - name: Check new Gutenberg books in full-text search
+        shell: bash
+        run: |
+          set -euo pipefail
+          for title in "The Golden Threshold" "The Crescent Moon" "The Enchanted Castle" "The Patchwork Girl of Oz"; do
+            curl --fail --silent --show-error --retry 3 --get --data-urlencode "q=$title" --data "fullText=1" \
+              https://padhante.vercel.app/api/search | jq -e --arg title "$title" 'any(.books[]; .title == $title and .hasFullText)'
+          done
