@@ -49,3 +49,10 @@ jobs:
           done
           missing=$(comm -23 <(jq -r '.[].slug' src/lib/catalog/gutenberg-100.json | sort) <(sort -u "$RUNNER_TEMP/readable"))
           if [[ -n "$missing" ]]; then echo "$missing"; exit 1; fi
+      - name: Open a full book through the Padhante reader API
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 25 \
+            https://padhante.vercel.app/api/books/the-book-of-dragons/read |
+            jq -e '.source == "gutenberg" and .book.slug == "the-book-of-dragons" and ([.chapters[].paragraphs[]] | join(" ") | length > 10000)'

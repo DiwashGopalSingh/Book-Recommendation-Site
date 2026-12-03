@@ -408,7 +408,11 @@ function SearchPageContent() {
                         <p className="text-xs text-[var(--muted)] line-clamp-1 mt-0.5">
                           {book.authorName} · {book.firstPublishYear || "Classic"}
                         </p>
-                        <span className="text-xs text-[var(--muted)]">{book.hasFullText ? "Full text available" : "Editorial notes only"}</span>
+                        {book.hasFullText ? (
+                          <Link href={`/book/${book.slug}/read`} className="text-xs font-semibold text-[var(--shelf-teal)] underline">
+                            Read on Padhante
+                          </Link>
+                        ) : <span className="text-xs text-[var(--muted)]">Editorial notes only</span>}
                       </div>
 
                       {/* Shelf Action */}

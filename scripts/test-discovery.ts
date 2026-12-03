@@ -248,11 +248,19 @@ async function checkDiscovery() {
       return new Response("The opening paragraph. ".repeat(40));
     };
     try {
+      assert.equal((await getBookBySlug("moby-dick"))?.hasFullText, true);
+      const notes = await read.GET(readerRequest, { params: Promise.resolve({ slug: "test-almanac" }) });
+      assert.equal((await notes.json()).source, "curated");
+      const fetchText = globalThis.fetch;
+      globalThis.fetch = async () => new Response(null, { status: 503 });
+      assert.equal((await read.GET(readerRequest, readerParams)).status, 503);
+      globalThis.fetch = fetchText;
       const response = await read.GET(readerRequest, readerParams);
       const data = await response.json();
       assert.equal(response.status, 200);
       assert.equal(data.book.title, "Catalog edit");
       assert.equal(data.source, "gutenberg");
+      assert.ok(data.chapters[0].paragraphs[0].includes("The opening paragraph."));
       assert.ok(fetchedUrl.includes("/2701/"));
     } finally {
       globalThis.fetch = originalFetch;

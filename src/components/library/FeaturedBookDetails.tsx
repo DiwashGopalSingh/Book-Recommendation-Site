@@ -86,14 +86,12 @@ export function FeaturedBookDetails({ currentBook, shelf, onShelfChange }: Props
             Book Details
           </Link>
 
-          <a
+          <Link
             href={currentBook.readUrl}
-            target="_blank"
-            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-teal-700 to-emerald-700 hover:brightness-105 shadow-sm transition-all"
           >
-            Open reader &rarr;
-          </a>
+            Open reader
+          </Link>
         </div>
       </motion.div>
     </AnimatePresence>

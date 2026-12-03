@@ -1,5 +1,5 @@
-import { getDatabase, works, editions, authors, workAuthors, subjects, workSubjects, curatedLists, curatedListItems } from "../db";
-import { eq, asc, and } from "drizzle-orm";
+import { getDatabase, externalIds, works, editions, authors, workAuthors, subjects, workSubjects, curatedLists, curatedListItems } from "../db";
+import { eq, asc, and, ne } from "drizzle-orm";
 
 export interface BookDetail {
   id: string;
@@ -107,6 +107,13 @@ export async function getCuratedListWithBooks(slug: string) {
   }
 }
 
+export async function getGutenbergId(workId: string, db: Awaited<ReturnType<typeof getDatabase>>) {
+  const [row] = await db.select({ id: externalIds.externalId }).from(externalIds)
+    .where(and(eq(externalIds.entityType, "work"), eq(externalIds.entityId, workId),
+      eq(externalIds.source, "gutenberg"), ne(externalIds.externalId, ""))).limit(1);
+  return row?.id;
+}
+
 /**
  * Get individual book detail by slug
  */
@@ -140,6 +147,7 @@ export async function getBookBySlug(slug: string) {
 
   return {
     work,
+    hasFullText: Boolean(await getGutenbergId(work.id, db)),
     author: authorRes[0] || null,
     editions: editionList,
     subjects: subjectRes.map((s) => s.name),

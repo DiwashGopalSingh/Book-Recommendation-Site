@@ -23,7 +23,7 @@ export function ContinueReading({ slug }: { slug?: string }) {
   }, [slug]);
   const entry = items.find(item => item.slug === slug);
   if (slug) return <Link className="block rounded-lg bg-teal-700 px-4 py-2 text-center text-white" href={`/book/${slug}/read`}>
-    {entry ? `Resume chapter ${entry.chapter + 1}` : "Open reader"}
+    {entry ? `Resume chapter ${entry.chapter + 1}` : "Read on Padhante"}
   </Link>;
   if (!items.length) return null;
   return <section className="mx-auto max-w-6xl px-4 py-5">

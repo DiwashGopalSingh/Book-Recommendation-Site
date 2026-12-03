@@ -62,6 +62,7 @@ export default function BookReaderPage({
 
   const [data, setData] = useState<ReaderData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   // Reader state
@@ -86,7 +87,7 @@ export default function BookReaderPage({
 
     Promise.all([
       fetch(`/api/books/${encodeURIComponent(slug)}/read`).then(res => {
-        if (!res.ok) throw new Error("Could not load book text");
+        if (!res.ok) throw new Error(res.status === 503 ? "The full text is temporarily unavailable. Please try again." : "Could not load book text.");
         return res.json() as Promise<ReaderData>;
       }),
       fetch("/api/reading-progress?slug=" + encodeURIComponent(slug), { cache: "no-store" })
@@ -119,7 +120,7 @@ export default function BookReaderPage({
     return () => {
       isMounted = false;
     };
-  }, [slug]);
+  }, [slug, attempt]);
 
   // Load preferences from localStorage
   useEffect(() => {
@@ -302,6 +303,9 @@ export default function BookReaderPage({
         <p className={`text-sm max-w-md mb-6 ${themeStyles.muted}`}>
           {error || "We could not find the reading text for this edition."}
         </p>
+        <button onClick={() => setAttempt(value => value + 1)} className="mb-4 text-sm font-semibold underline">
+          Try again
+        </button>
         <Link
           href={`/book/${slug}`}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-800 text-white font-medium text-sm hover:bg-teal-900 transition-colors"

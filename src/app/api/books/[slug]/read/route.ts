@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDiscoveryBooks } from "@/lib/catalog/discovery";
-import { getDatabase, works, externalIds } from "@/lib/db";
-import { and, eq } from "drizzle-orm";
+import { getDatabase, works } from "@/lib/db";
+import { getGutenbergId } from "@/lib/catalog/queries";
+import { eq } from "drizzle-orm";
 
 
 interface ReaderChapter {
@@ -137,9 +138,7 @@ export async function GET(
   const db = await getDatabase();
   const [book] = await getDiscoveryBooks(eq(works.slug, slug), db);
   if (!book) return NextResponse.json({ error: "Book not found" }, { status: 404 });
-  const [identifier] = await db.select({ value: externalIds.externalId }).from(externalIds)
-    .where(and(eq(externalIds.entityType, "work"), eq(externalIds.entityId, book.id), eq(externalIds.source, "gutenberg")));
-  const gutenbergId = identifier?.value;
+  const gutenbergId = await getGutenbergId(book.id, db);
   const { title, description, curatorNote, authorBio } = book;
   const bookMeta = {
     slug, title, description, curatorNote, authorBio, subtitle: book.subtitle, authorName: book.authorName,
@@ -166,7 +165,7 @@ export async function GET(
 
       if (res.ok) {
         const rawText = await res.text();
-        if (rawText && rawText.length > 500) {
+        if (rawText.trim() && !/^\s*<(?:!doctype|html)/i.test(rawText)) {
           const cleanText = cleanGutenbergText(rawText);
           const parsed = parseTextIntoChapters(cleanText, title);
           if (parsed && parsed.length > 0) {
@@ -180,7 +179,11 @@ export async function GET(
     }
   }
 
-  // Fallback to curated chapters if Gutenberg was unavailable or empty
+  if (gutenbergId && chapters.length === 0) {
+    return NextResponse.json({ error: "The full text could not be loaded. Please try again." },
+      { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
+
   if (chapters.length === 0) {
     chapters = [{
       id: 1,

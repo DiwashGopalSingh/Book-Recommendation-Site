@@ -5,7 +5,7 @@ import Link from "next/link";
 import { getBookBySlug } from "@/lib/catalog/queries";
 import { getSimilarBooks } from "@/lib/recommend/engine";
 import { SimilarBooksSection } from "@/components/library";
-import { BookOpen, Star, ArrowLeft, Bookmark, Check, ShieldCheck, Heart, ExternalLink, Calendar, Layers, Globe } from "lucide-react";
+import { BookOpen, Star, ArrowLeft, Bookmark, Check, Heart, Calendar, Layers, Globe } from "lucide-react";
 import BookDetailClientActions from "./BookDetailClientActions";
 
 export const dynamic = "force-dynamic";
@@ -64,29 +64,14 @@ export default async function BookDetailPage({ params }: BookPageProps) {
 
             {/* Interactive Shelf Actions (Client Component) */}
             <div className="w-full max-w-[280px] mt-6">
-              <ContinueReading slug={slug} />
+              {data.hasFullText ? <ContinueReading slug={slug} /> : (
+                <Link href={`/book/${slug}/read`} className="block rounded-lg border px-4 py-2 text-center">
+                  Read editorial notes
+                </Link>
+              )}
               <BookDetailClientActions workId={work.id} workSlug={work.slug} />
             </div>
 
-            {/* Public Domain Availability */}
-            <div className="w-full max-w-[280px] mt-6 p-4 rounded-xl bg-[var(--surface)] border border-[var(--line)]">
-              <div className="flex items-center gap-2 text-xs font-bold text-[var(--moss)] uppercase tracking-wider mb-2">
-                <ShieldCheck className="w-4 h-4" />
-                Public Domain Edition
-              </div>
-              <p className="text-xs text-[var(--muted)] mb-3 leading-relaxed">
-                Freely available without digital restrictions or surveillance DRM.
-              </p>
-              <a
-                href={`https://openlibrary.org/search?q=${encodeURIComponent(work.title)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--shelf-teal)] hover:underline"
-              >
-                <span>Read on Open Library</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
           </div>
 
           {/* Right Column: Work Information & Metadata */}
