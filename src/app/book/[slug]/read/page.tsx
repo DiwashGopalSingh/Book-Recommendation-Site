@@ -1,5 +1,6 @@
 "use client";
 
+import { AnnotatedChapter } from "@/components/library/AnnotatedChapter";
 import React, { useState, useEffect, use, useRef } from "react";
 import Link from "next/link";
 import {
@@ -610,7 +611,10 @@ export default function BookReaderPage({
         </div>
 
         {/* Chapter Paragraphs */}
-        <article className="space-y-6 sm:space-y-7">
+        {data.source === "gutenberg" ? (
+          <AnnotatedChapter key={slug} slug={slug} chapter={currentChapterIndex}
+            paragraphs={currentChapter.paragraphs} fontClass={fontSizeClass} changeChapter={changeChapter} />
+        ) : <article className="space-y-6 sm:space-y-7">
           {currentChapter.paragraphs.map((p, idx) => (
             <p
               key={idx}
@@ -624,7 +628,7 @@ export default function BookReaderPage({
               {idx === 0 ? p.slice(1) : p}
             </p>
           ))}
-        </article>
+        </article>}
 
         {/* Bottom Chapter Navigation Bar */}
         <div className="mt-16 pt-8 border-t border-current/15 flex flex-col sm:flex-row items-center justify-between gap-4">

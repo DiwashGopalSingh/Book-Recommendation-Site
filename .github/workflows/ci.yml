@@ -17,3 +17,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Test reader selection and navigation in Chrome
+        run: |
+          node_modules/.bin/esbuild scripts/test-reader-marks.jsx --bundle --jsx=automatic --define:process.env.NODE_ENV='"production"' --outfile="$RUNNER_TEMP/marks.js"
+          echo '<!doctype html><title>Starting</title><div id="root"></div><script src="marks.js"></script>' > "$RUNNER_TEMP/marks.html"
+          google-chrome --headless --disable-gpu --no-sandbox --virtual-time-budget=5000 --dump-dom "file://$RUNNER_TEMP/marks.html" > "$RUNNER_TEMP/result.html"
+          grep -o '<title>[^<]*</title>' "$RUNNER_TEMP/result.html" | grep -Fx '<title>Reader test passed</title>'

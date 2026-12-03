@@ -11,6 +11,7 @@ import * as genres from "../src/app/api/genres/route";
 import * as authApi from "../src/app/api/auth/route";
 import * as prefsApi from "../src/app/api/preferences/route";
 import * as goalsApi from "../src/app/api/reading-goal/route";
+import * as marksApi from "../src/app/api/reader-marks/route";
 import * as progressApi from "../src/app/api/reading-progress/route";
 import * as shelvesApi from "../src/app/api/shelves/route";
 import * as read from "../src/app/api/books/[slug]/read/route";
@@ -88,6 +89,35 @@ async function checkDiscovery() {
     const prefsUrl = "http://localhost/api/preferences";
     const prefs = { genres: ["sci-fi"], interests: ["Time travel"], readingGoal: "Deep Scholar" };
     const secondDevice = { cookie: "cl_session=" + await issueSession(reader.id) };
+    const marksRequest = (cookie: string, method = "GET", body?: unknown) =>
+      new NextRequest("http://localhost/api/reader-marks?slug=" + first.slug, {
+        headers: { cookie }, method, body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    const listMarks = async (cookie: string) => (await (await marksApi.GET(marksRequest(cookie))).json()).items;
+    const mark = { kind: "highlight", chapter: 1, paragraph: 2, start: 4, end: 11, quote: "passage", note: "My note" };
+    assert.equal((await marksApi.GET(marksRequest(""))).status, 401);
+    assert.equal((await marksApi.POST(marksRequest("", "POST", mark))).status, 401);
+    assert.equal((await marksApi.POST(marksRequest(headers.cookie, "POST", { ...mark, end: 99 }))).status, 400);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      assert.equal((await marksApi.POST(marksRequest(headers.cookie, "POST", mark))).status, 200);
+    }
+    const stored = await listMarks(secondDevice.cookie);
+    assert.equal(stored.length, 1);
+    assert.equal(stored[0].note, mark.note);
+    const savedId = { id: stored[0].id };
+    assert.deepEqual(await listMarks(visitorHeaders.cookie), []);
+    assert.equal((await marksApi.PATCH(marksRequest(visitorHeaders.cookie, "PATCH", { ...savedId, note: "Other" }))).status, 404);
+    assert.equal((await marksApi.DELETE(marksRequest(visitorHeaders.cookie, "DELETE", savedId))).status, 404);
+    assert.equal((await marksApi.PATCH(marksRequest(secondDevice.cookie, "PATCH", { ...savedId, note: "Updated" }))).status, 200);
+    assert.equal((await listMarks(headers.cookie))[0].note, "Updated");
+    for (const paragraph of [2, 3]) {
+      assert.equal((await marksApi.POST(marksRequest(headers.cookie, "POST", {
+        ...mark, kind: "bookmark", paragraph, start: 0, end: 0,
+      }))).status, 200);
+    }
+    assert.equal((await listMarks(secondDevice.cookie)).length, 3);
+    assert.equal((await marksApi.DELETE(marksRequest(headers.cookie, "DELETE", savedId))).status, 200);
+    assert.equal((await listMarks(secondDevice.cookie)).length, 2);
     const writePrefs = (preferences: typeof prefs, cookie: string, importOnly = false) =>
       prefsApi.PUT(new NextRequest(prefsUrl, { method: "PUT", headers: { cookie },
         body: JSON.stringify({ email: reader.email, preferences, importOnly }) }));

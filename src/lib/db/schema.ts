@@ -440,3 +440,18 @@ export const recommendationDismissals = pgTable("recommendation_dismissals", {
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   workId: uuid("work_id").notNull().references(() => works.id, { onDelete: "cascade" }),
 }, table => [primaryKey({ columns: [table.userId, table.workId] })]);
+
+export const readerMarks = pgTable("reader_marks", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  workId: uuid("work_id").notNull().references(() => works.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: ["bookmark", "highlight"] }).notNull(),
+  chapter: integer("chapter").notNull(),
+  paragraph: integer("paragraph").notNull(),
+  start: integer("start_offset").notNull(),
+  end: integer("end_offset").notNull(),
+  quote: text("quote").notNull(),
+  note: text("note").notNull().default(""),
+}, table => [
+  uniqueIndex("reader_marks_location").on(table.userId, table.workId, table.chapter, table.paragraph, table.kind, table.start, table.end),
+]);
