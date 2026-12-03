@@ -76,7 +76,7 @@ function parseTextIntoChapters(cleanText: string, bookTitle: string): ReaderChap
       if (lines.length > 0) {
         const firstLine = lines[0];
         if (/^(?:CHAPTER|Chapter|BOOK|Book|ACT|Act|PART|Part|STAVE|Stave|CANTO|Canto)/i.test(firstLine)) {
-          title = firstLine.replace(/[\.\:\—\-]+$/, "").trim();
+          title = firstLine.replace(/[\.\:\â€”\-]+$/, "").trim();
           contentStartIndex = 1;
 
 
@@ -118,7 +118,7 @@ function parseTextIntoChapters(cleanText: string, bookTitle: string): ReaderChap
       if (chunk.length > 0) {
         chapters.push({
           id: sectionNum,
-          title: sectionNum === 1 ? `Opening Section — ${bookTitle}` : `Section ${sectionNum}`,
+          title: sectionNum === 1 ? `Opening Section â€” ${bookTitle}` : `Section ${sectionNum}`,
           paragraphs: chunk,
         });
         sectionNum++;
@@ -153,29 +153,22 @@ export async function GET(
     chapters = cached;
     source = "gutenberg";
   } else if (gutenbergId) {
-    try {
-      const res = await fetch(`https://www.gutenberg.org/cache/epub/${gutenbergId}/pg${gutenbergId}.txt`, {
-        signal: AbortSignal.timeout(6000),
-        cache: "no-store",
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        },
-      });
-
-
-      if (res.ok) {
+    for (const origin of ["https://www.gutenberg.org", "https://gutenberg.pglaf.org"]) {
+      try {
+        const res = await fetch(`${origin}/cache/epub/${gutenbergId}/pg${gutenbergId}.txt`, {
+          signal: AbortSignal.timeout(6000), cache: "no-store",
+        });
+        if (!res.ok || res.headers.get("content-type")?.includes("text/html")) continue;
         const rawText = await res.text();
-        if (rawText.trim() && !/^\s*<(?:!doctype|html)/i.test(rawText)) {
-          const cleanText = cleanGutenbergText(rawText);
-          const parsed = parseTextIntoChapters(cleanText, title);
-          if (parsed && parsed.length > 0) {
-            chapters = parsed;
-            source = "gutenberg";
-          }
+        if (!rawText.trim() || /^\s*<(?:!doctype|html)/i.test(rawText)) continue;
+        chapters = parseTextIntoChapters(cleanGutenbergText(rawText), title);
+        if (chapters.length) {
+          source = "gutenberg";
+          break;
         }
+      } catch (err) {
+        console.warn(`[Reader API] Could not fetch edition ${gutenbergId} from ${origin}`, err);
       }
-    } catch (err) {
-      console.warn(`[Reader API] Failed to fetch Gutenberg text for book ${slug} (ID: ${gutenbergId}):`, err);
     }
   }
 
@@ -188,7 +181,7 @@ export async function GET(
     chapters = [{
       id: 1,
       title: "About this book",
-      subtitle: "Editorial notes · Full text unavailable",
+      subtitle: "Editorial notes Â· Full text unavailable",
       paragraphs: [description, curatorNote, authorBio].filter(Boolean),
     }];
   }

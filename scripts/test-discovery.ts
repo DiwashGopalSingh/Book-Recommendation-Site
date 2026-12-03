@@ -254,14 +254,15 @@ async function checkDiscovery() {
       const fetchText = globalThis.fetch;
       globalThis.fetch = async () => new Response(null, { status: 503 });
       assert.equal((await read.GET(readerRequest, readerParams)).status, 503);
-      globalThis.fetch = fetchText;
+      globalThis.fetch = async (input, init) => String(input).startsWith("https://www.gutenberg.org/")
+        ? new Response(null, { status: 503 }) : fetchText(input, init);
       const response = await read.GET(readerRequest, readerParams);
       const data = await response.json();
       assert.equal(response.status, 200);
       assert.equal(data.book.title, "Catalog edit");
       assert.equal(data.source, "gutenberg");
       assert.ok(data.chapters[0].paragraphs[0].includes("The opening paragraph."));
-      assert.ok(fetchedUrl.includes("/2701/"));
+      assert.equal(fetchedUrl, "https://gutenberg.pglaf.org/cache/epub/2701/pg2701.txt");
     } finally {
       globalThis.fetch = originalFetch;
     }
