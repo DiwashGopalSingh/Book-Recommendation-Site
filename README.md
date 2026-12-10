@@ -1,41 +1,89 @@
 # Padhante
 
-Padhante is a Next.js book discovery site. Readers can browse genre shelves, search the catalog, read available Project Gutenberg texts, and track books on a private shelf. Recommendations use selected interests, shelf status, star ratings, and similarities between books.
+Padhante is a Next.js book discovery site. Readers can browse genre shelves, search the catalog, read available Project Gutenberg texts inside the website, and track books on a private shelf. Recommendations use selected interests, shelf status, star ratings, and similarities between books.
+
+[Open Padhante](https://padhante.vercel.app/) · [Browse full-text editions](https://padhante.vercel.app/search?fullText=1)
+
+## Features
+
+- **Book discovery** with genre shelves, title and author search, audience filters, pagination, and a **Full text available** filter.
+- **In-browser reading** with chapter navigation, paper/sepia/night themes, font controls, and fullscreen mode.
+- **Continue reading** with saved chapter and relative scroll position across signed-in devices.
+- **Private bookmarks and highlights** with optional notes and links back to saved passages.
+- **Personal shelves and ratings** for books you want to read, are reading, have finished, or did not finish.
+- **Private reading goals** with a book-count target, deadline, and progress from your Read shelf.
+- **Personalized recommendations** with **Not interested** feedback and **Undo**.
+- **Synced reading preferences** for favorite genres, interests, and reading pace.
+
+Sign in to open search, book details, and the reader. Account features use the connected database. Reader appearance settings are stored in the current browser.
 
 ## Run locally
 
-Use Node.js 22 and npm. From the repository root run:
+Use Node.js 22 and npm.
 
 ```sh
+git clone https://github.com/DiwashGopalSingh/Book-Recommendation-Site.git
+cd Book-Recommendation-Site
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Development startup applies Drizzle migrations and seeds 500 catalog works from `src/lib/catalog/books-500.json`. With no database URL, the app stores its local PGlite database in `.pglite_data/`. Subsequent starts preserve catalog edits and shelf entries.
+Development startup applies Drizzle migrations and imports the seed catalog. With no database URL, the app stores its local PGlite database in `.pglite_data/`. Each seed batch is recorded once, and subsequent starts preserve catalog edits and shelf entries. Open the app at [localhost:3000](http://localhost:3000).
+
+To use hosted PostgreSQL locally, put its connection string in `.env.local` before starting the app.
+
+```dotenv
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
+```
+
+`POSTGRES_URL` is also supported. `DATABASE_URL` takes precedence when both are set.
 
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Migrate, seed, and start the development server |
-| `npm run db:migrate` | Apply database migrations |
-| `npm run db:seed` | Apply migrations and import the seed catalog once |
+| `npm run db:migrate` | Apply database migrations using the process environment |
+| `npm run db:seed` | Load Next.js environment files, apply migrations, and import pending seed batches |
 | `npm run typecheck` | Check TypeScript with `tsc --noEmit` |
-| `npm test` | Run integration tests with an isolated in-memory PGlite database |
+| `npm test` | Run cover-downloader tests and integration tests with an isolated in-memory PGlite database |
 | `npm run build` | Build the production Next.js application |
 | `npm start` | Serve the production build |
 | `npm run reco:build` | Rebuild book similarity scores with Node.js |
 | `npm run reco:py` | Rebuild the same score file with Python 3 |
 
-GitHub Actions runs installation, type checking, tests, and a production build for pushes and pull requests. The integration tests cover catalog seeding, search, shelves, reader visibility, and recommendation feedback.
+For a local production build, run `npm run db:seed`, `npm run build`, and `npm start` in that order.
 
 ## Catalog and reader
 
-Published works in PostgreSQL supply search, recommendations, book details, the reader, and shelves. Curated lists and list items are active: they supply the seeded genre collections, book order, and editorial notes. Administrators can import additional books through `POST /api/ingest`.
+Published works in the database supply search, recommendations, book details, the reader, and shelves. Curated lists and list items supply the genre collections, book order, and editorial notes.
 
-Signed-in readers can resume their five most recently opened full-text books from **Continue reading** on the homepage. Each book page also offers a resume link. The reader saves the chapter and relative scroll position in the account. Guests can return to their place in the same browser.
+The seed catalog contains **604 books**, including **594 with linked Gutenberg editions** and **10 with editorial notes only**.
 
-The reader at `/book/[slug]/read` looks up the work’s Gutenberg identifier, fetches its text, and splits it into chapters or reading sections. When full text is unavailable, it displays the available editorial notes. Cover download scripts under `scripts/fetch-*-covers.js` and `scripts/fetch-covers.js` save selected Open Library images into `public/books/` using the shared downloader.
+| Seed file | Books | Linked Gutenberg editions |
+| --- | --- | --- |
+| [books-500.json](src/lib/catalog/books-500.json) | 500 | 490 |
+| [gutenberg-additions.json](src/lib/catalog/gutenberg-additions.json) | 4 | 4 |
+| [gutenberg-100.json](src/lib/catalog/gutenberg-100.json) | 100 | 100 |
+| **Total** | **604** | **594** |
+
+The **Full text available** filter uses the stored Gutenberg identifiers. Loading an edition also depends on its source being reachable. The production check opens a sample book and checks catalog visibility for the added titles. Individual text downloads for every linked edition remain unverified.
+
+Choose **Read on Padhante** to open `/book/[slug]/read`. The reader fetches the edition on the server, retries through the Gutenberg foundation mirror when needed, and splits the text into chapters or reading sections. A failed full-text download shows a **Try again** button. Books without a linked edition display their editorial notes.
+
+Signed-in readers can resume their five most recently opened full-text books from **Continue reading** on the homepage. Each book page also offers a resume link. The reader saves the chapter and relative scroll position in the account.
+
+Administrators can import additional books through `POST /api/ingest?count=60`, with a supported count of 1–150. For new bundled catalog batches, register a new seed marker in [seed.ts](src/lib/db/seed.ts) and include the dataset in both recommendation scripts so existing databases can import it.
+
+Cover download scripts under `scripts/fetch-*-covers.js` and `scripts/fetch-covers.js` save selected Open Library images into `public/books/` using the shared downloader.
+
+## Bookmarks, highlights, and notes
+
+In a full-text book, select the bookmark icon beside a paragraph to save that location. Select text within one paragraph, optionally enter a private note, and choose **Save highlight**.
+
+Open **Saved passages** to jump to a bookmark or highlight, add or edit its note, or remove it. A highlight supports up to 4,000 characters and a note up to 2,000 characters.
+
+Saved passages belong to the signed-in account and load on another device using the same account. Reopening **Saved passages** refreshes the list. Highlight rendering checks the stored quote against the current paragraph text so an edition change can be reported when revisiting a passage.
 
 ## Private reading goals
 
@@ -45,11 +93,44 @@ Signed-in readers can set one book-count goal and a deadline on the homepage. Pr
 
 Signed-in readers can select **Not interested** on a personalized recommendation to hide that title from future suggestions. **Undo** restores its eligibility. Feedback is private and leaves the reader’s shelf and rating untouched.
 
-After updating the seed catalog, run either `npm run reco:build` or `npm run reco:py`. Both read `books-500.json` and write `src/lib/catalog/book-similarities.json`. Commit the regenerated file with the dataset change. At request time the app ranks published database records using this graph, author and subject overlap, and the reader’s preferences and shelf feedback. Imported books can participate through their database metadata.
+After updating the seed catalog, run either `npm run reco:build` or `npm run reco:py`. Both read the three seed files listed above and write `src/lib/catalog/book-similarities.json`. Commit the regenerated file with the dataset change.
+
+At request time the app ranks published database records using this graph, author and subject overlap, and the reader’s preferences and shelf feedback. Shelf status and ratings affect the strength and direction of recommendation signals. Imported books can participate through their database metadata.
+
+## Stack and project layout
+
+The app uses Next.js 15, React 19, TypeScript, Tailwind CSS, Drizzle ORM, and Zod. PostgreSQL supports deployed storage, and PGlite provides a local database. Motion and Lucide support the interface.
+
+| Path | Purpose |
+| --- | --- |
+| `src/app/` | Pages and API routes |
+| `src/components/auth/` | Sign-in and preference onboarding |
+| `src/components/library/` | Shelves, reader annotations, goals, and recommendation components |
+| `src/lib/catalog/` | Catalog queries, seed datasets, and search |
+| `src/lib/recommend/` | Recommendation ranking |
+| `src/lib/db/` and `drizzle/` | Database schema, seeding, and migrations |
+| `scripts/` | Tests, cover downloads, and recommendation generators |
+| `.github/workflows/` | CI and production checks |
 
 ## Deployment
 
-Connect a hosted PostgreSQL database such as Neon to the Vercel project. Set `DATABASE_URL` or `POSTGRES_URL` in each deployment environment that needs database access. The build command in `vercel.json` runs migrations and seeding before building. Reader accounts, sessions, and shelves use this database. Favorite genres, interests, and reading pace are saved to the account and load on other devices. Older browser settings are imported only when the account has no saved preferences.
+Connect a hosted PostgreSQL database such as Neon to the Vercel project. Set `DATABASE_URL` or `POSTGRES_URL` in each deployment environment that needs database access.
+
+The build command in [vercel.json](vercel.json) runs migrations and seeding before building.
+
+```sh
+npm run db:seed && npm run build
+```
+
+Vercel deployments require hosted PostgreSQL. Reader accounts, sessions, shelves, reading positions, goals, recommendation feedback, bookmarks, and highlights use this database. Favorite genres, interests, and reading pace are saved to the account and load on other devices. Older browser preferences are imported when the account has no saved preferences.
+
+## Verification
+
+[CI](.github/workflows/ci.yml) runs installation, TypeScript checks, tests, a production build, and a Chrome test for highlighting text and navigating to a saved passage on pushes and pull requests.
+
+Integration tests cover catalog seeding, pagination, full-text filtering, shelves, reading goals, preferences, reader visibility, recommendation feedback, and saved-passage access across accounts and sessions.
+
+After a successful production deployment, the [production workflow](.github/workflows/production-catalog.yml) checks rating data, the added books in full-text search, and the text of *The Book of Dragons* through Padhante’s reader API.
 
 ## Schema roadmap
 
