@@ -57,6 +57,13 @@
       "when": 1795533935444,
       "tag": "0007_reader_marks",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795533935445,
+      "tag": "0008_repair_gutenberg_editions",
+      "breakpoints": true
     }
   ]
 }

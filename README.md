@@ -58,18 +58,18 @@ For a local production build, run `npm run db:seed`, `npm run build`, and `npm s
 
 Published works in the database supply search, recommendations, book details, the reader, and shelves. Curated lists and list items supply the genre collections, book order, and editorial notes.
 
-The seed catalog contains **604 books**, including **594 with linked Gutenberg editions** and **10 with editorial notes only**.
+The seed catalog contains **604 books**, including **558 with linked Gutenberg editions** and **46 with editorial notes only**.
 
 | Seed file | Books | Linked Gutenberg editions |
 | --- | --- | --- |
-| [books-500.json](src/lib/catalog/books-500.json) | 500 | 490 |
+| [books-500.json](src/lib/catalog/books-500.json) | 500 | 454 |
 | [gutenberg-additions.json](src/lib/catalog/gutenberg-additions.json) | 4 | 4 |
 | [gutenberg-100.json](src/lib/catalog/gutenberg-100.json) | 100 | 100 |
-| **Total** | **604** | **594** |
+| **Total** | **604** | **558** |
 
-The **Full text available** filter uses the stored Gutenberg identifiers. Loading an edition also depends on its source being reachable. The production check opens a sample book and checks catalog visibility for the added titles. Individual text downloads for every linked edition remain unverified.
+The **Full text available** filter uses the stored Gutenberg identifiers. Loading an edition also depends on its source being reachable. The production check compares full-text search with the seed catalog and opens sample books to verify their contents. Individual text downloads for every linked edition remain unverified.
 
-Choose **Read on Padhante** to open `/book/[slug]/read`. The reader fetches the edition on the server, retries through the Gutenberg foundation mirror when needed, and splits the text into chapters or reading sections. A failed full-text download shows a **Try again** button. Books without a linked edition display their editorial notes.
+Choose **Read on Padhante** to open `/book/[slug]/read`. The reader fetches the edition on the server, retries through the Gutenberg foundation mirror when needed, and splits the text into chapters or reading sections. A failed full-text download shows a **Try again** button. For selected works published in anthologies, the reader uses section headings to isolate the requested text. Books without a verified edition display their editorial notes.
 
 Signed-in readers can resume their five most recently opened full-text books from **Continue reading** on the homepage. Each book page also offers a resume link. The reader saves the chapter and relative scroll position in the account.
 

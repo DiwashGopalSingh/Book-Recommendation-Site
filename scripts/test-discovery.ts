@@ -3,6 +3,9 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { eq } from "drizzle-orm";
+import { readFileSync } from "node:fs";
+import originals from "../src/lib/catalog/books-500.json";
+import additions from "../src/lib/catalog/gutenberg-additions.json";
 import expansion from "../src/lib/catalog/gutenberg-100.json";
 import { runSeed } from "../src/lib/db/seed";
 import { mutateShelfItem, getAllShelvedBooks } from "../src/lib/catalog/shelfStore";
@@ -21,6 +24,45 @@ import { issueSession } from "../src/lib/session";
 import * as search from "../src/app/api/search/route";
 import * as feedback from "../src/app/api/recommendations/feedback/route";
 import * as recommendations from "../src/app/api/recommendations/route";
+
+async function checkGutenbergRepair(client: PGlite) {
+  const migration = readFileSync("drizzle/0008_repair_gutenberg_editions.sql", "utf8");
+  const links = async () => (await client.query<{ slug: string; id: string }>(`
+    SELECT w.slug, e.external_id AS id FROM external_ids e JOIN works w ON w.id = e.entity_id
+    WHERE e.source = 'gutenberg' AND e.entity_type = 'work' ORDER BY w.slug
+  `)).rows;
+  const seeded = await links();
+  const catalog = [...originals, ...additions, ...expansion];
+  const expected = new Map(catalog.filter(book => book.gutenbergId).map(book => [book.slug, book.gutenbergId]));
+  assert.equal(seeded.length, expected.size);
+  for (const { slug, id } of seeded) assert.equal(id, expected.get(slug), slug);
+  assert.equal(expected.get("the-story-of-doctor-dolittle"), "501");
+  assert.equal(expected.get("the-voyages-of-doctor-dolittle"), "1154");
+  assert.equal(expected.get("the-perfume-of-the-lady-in-black"), "75258");
+  assert.equal(expected.get("the-call-of-cthulhu"), "68283");
+  assert.equal(expected.has("paris-in-the-twentieth-century"), false);
+
+  // Recreate the swapped IDs, a wrong edition, and an unverified link on an
+  // already-seeded installation. A separate manual correction must survive.
+  await client.exec("BEGIN");
+  try {
+    await client.exec(`
+      DELETE FROM external_ids WHERE source = 'gutenberg' AND external_id IN ('501', '1154', '75258');
+      INSERT INTO external_ids (entity_type, entity_id, source, external_id)
+      SELECT 'work', w.id, 'gutenberg', old.id FROM works w JOIN (VALUES
+        ('the-story-of-doctor-dolittle', '1154'),
+        ('the-voyages-of-doctor-dolittle', '501'),
+        ('the-perfume-of-the-lady-in-black', '65001'),
+        ('paris-in-the-twentieth-century', '65002')
+      ) AS old(slug, id) ON old.slug = w.slug;
+      UPDATE external_ids SET external_id = 'manual' WHERE source = 'gutenberg' AND external_id = '68283';
+    `);
+    await client.exec(migration);
+    assert.deepEqual(await links(), seeded.map(row => row.id === "68283" ? { ...row, id: "manual" } : row));
+  } finally {
+    await client.exec("ROLLBACK");
+  }
+}
 
 async function checkDiscovery() {
   const client = new PGlite();
@@ -217,6 +259,8 @@ async function checkDiscovery() {
     const similar = await recommendations.GET(new NextRequest(url + "?slug=" + first.slug));
     assert.equal((await similar.json()).similar[0].slug, second.slug);
     await runSeed();
+    await checkGutenbergRepair(client);
+    assert.equal((await find("q=Paris%20in%20the%20Twentieth%20Century&fullText=1")).total, 0);
     const readable = await find("fullText=1&limit=500");
     assert.ok(readable.total > 0 && readable.total < (await find("limit=1")).total);
     assert.ok(readable.books.every((book: { hasFullText: boolean }) => book.hasFullText));
@@ -282,6 +326,19 @@ async function checkDiscovery() {
       const notes = await read.GET(readerRequest, { params: Promise.resolve({ slug: "test-almanac" }) });
       assert.equal((await notes.json()).source, "curated");
       const fetchText = globalThis.fetch;
+      const getReaderBook = (slug: string) => read.GET(readerRequest, { params: Promise.resolve({ slug }) });
+      assert.equal((await (await getReaderBook("paris-in-the-twentieth-century")).json()).source, "curated");
+      assert.equal(fetchedUrl, "");
+      assert.equal((await getReaderBook("ligeia")).status, 503); // No reliable section boundaries
+      globalThis.fetch = async () => new Response(
+        "LIGEIA\r\nMORELLA\r\nAnother story.\r\nLIGEIA\r\n\r\n" +
+        "Ligeia's story. ".repeat(100) + "\r\n\r\nMORELLA\r\nAnother story."
+      );
+      const story = await (await getReaderBook("ligeia")).json();
+      assert.equal(story.source, "gutenberg");
+      const paragraphs = story.chapters[0].paragraphs.join(" ");
+      assert.match(paragraphs, /Ligeia's story/);
+      assert.doesNotMatch(paragraphs, /Another story|MORELLA/);
       globalThis.fetch = async () => new Response(null, { status: 503 });
       assert.equal((await read.GET(readerRequest, readerParams)).status, 503);
       globalThis.fetch = async (input, init) => String(input).startsWith("https://www.gutenberg.org/")

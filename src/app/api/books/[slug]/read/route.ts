@@ -54,6 +54,31 @@ function cleanGutenbergText(raw: string): string {
   return text.trim();
 }
 
+// These editions collect several works. Use standalone headings, skipping
+// the contents page, and fail closed if the publisher changes the boundaries.
+const anthologySections: Record<string, [RegExp, RegExp]> = {
+  "2147": [/^THE MURDERS IN THE RUE MORGUE$/i, /^THE MYSTERY OF MARIE ROG[EÉ]T\b/i],
+  "2149": [/^LIGEIA$/i, /^MORELLA$/i],
+  "25016": [/^The White People$/i, /^The Great God Pan$/i],
+  "12383": [/^THE PRELUDE,$/i, /^APPENDIX\.$/i],
+  "270": [/^THE RELUCTANT DRAGON$/i, /^A DEPARTURE$/i],
+};
+
+function selectWork(text: string, editionId: string): string {
+  const section = anthologySections[editionId];
+  if (!section) return text;
+  const lines = text.split(/\r?\n/);
+  const [start, end] = section;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (!start.test(lines[i].trim())) continue;
+    const stop = lines.findIndex((line, j) => j > i && end.test(line.trim()));
+    if (stop < 0) return "";
+    const work = lines.slice(i, stop).join("\n").trim();
+    return work.length > 1000 ? work : "";
+  }
+  return "";
+}
+
 function parseTextIntoChapters(cleanText: string, bookTitle: string): ReaderChapter[] {
   // Try splitting by standard Chapter/Book/Part/Act patterns
   const chapterRegex = /(?=(?:\r?\n){2,}(?:CHAPTER|Chapter|BOOK|Book|ACT|Act|PART|Part|STAVE|Stave|CANTO|Canto)\s+(?:[0-9IVXLCDM]+|[A-Za-z]+)\b)/;
@@ -161,7 +186,9 @@ export async function GET(
         if (!res.ok || res.headers.get("content-type")?.includes("text/html")) continue;
         const rawText = await res.text();
         if (!rawText.trim() || /^\s*<(?:!doctype|html)/i.test(rawText)) continue;
-        chapters = parseTextIntoChapters(cleanGutenbergText(rawText), title);
+        const text = selectWork(cleanGutenbergText(rawText), gutenbergId);
+        if (!text) continue;
+        chapters = parseTextIntoChapters(text, title);
         if (chapters.length) {
           source = "gutenberg";
           break;

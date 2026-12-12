@@ -35,7 +35,7 @@ jobs:
         with:
           ref: ${{ github.event.deployment.sha }}
           persist-credentials: false
-      - name: Verify every expansion title is discoverable with full text
+      - name: Check full-text availability for every seed title
         shell: bash
         run: |
           set -euo pipefail
@@ -47,8 +47,11 @@ jobs:
             offset=$((offset + 500))
             [[ "$offset" -lt "$(jq -er '.total' "$RUNNER_TEMP/page.json")" ]] || break
           done
-          missing=$(comm -23 <(jq -r '.[].slug' src/lib/catalog/gutenberg-100.json | sort) <(sort -u "$RUNNER_TEMP/readable"))
-          if [[ -n "$missing" ]]; then echo "$missing"; exit 1; fi
+          seeds=(src/lib/catalog/{books-500,gutenberg-additions,gutenberg-100}.json)
+          jq -r '.[].slug' "${seeds[@]}" | sort -u > "$RUNNER_TEMP/all-seeds"
+          jq -r '.[] | select(.gutenbergId) | .slug' "${seeds[@]}" | sort -u > "$RUNNER_TEMP/linked"
+          comm -12 "$RUNNER_TEMP/all-seeds" <(sort -u "$RUNNER_TEMP/readable") > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/linked" "$RUNNER_TEMP/actual"
       - name: Open a full book through the Padhante reader API
         shell: bash
         run: |
@@ -56,3 +59,26 @@ jobs:
           curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 25 \
             https://padhante.vercel.app/api/books/the-book-of-dragons/read |
             jq -e '.source == "gutenberg" and .book.slug == "the-book-of-dragons" and ([.chapters[].paragraphs[]] | join(" ") | length > 10000)'
+
+      - name: Verify repaired editions and the notes-only fallback
+        shell: bash
+        run: |
+          set -euo pipefail
+          reader() {
+            curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 25 \
+              "https://padhante.vercel.app/api/books/$1/read"
+          }
+          check_text() {
+            reader "$1" | jq -e --arg pattern "$2" '
+              .source == "gutenberg" and ([.chapters[].paragraphs[]] | join(" ") | test($pattern; "i"))
+            '
+          }
+          check_text the-story-of-doctor-dolittle 'the story of doctor dolittle'
+          check_text the-voyages-of-doctor-dolittle 'the voyages of doctor dolittle'
+          check_text the-perfume-of-the-lady-in-black 'rouletabille'
+          check_text ligeia 'rowena'
+          check_text the-murders-in-the-rue-morgue 'dupin'
+          check_text the-white-people 'ambrose'
+          check_text the-prelude 'wordsworth'
+          check_text the-reluctant-dragon 'dragon'
+          reader paris-in-the-twentieth-century | jq -e '.source == "curated"'
