@@ -4,7 +4,8 @@ import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import { CommunityRating } from './CommunityRating';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Bookmark, BookOpen, Check } from 'lucide-react';
+import { ShelfSaveAction } from './ShelfSaveAction';
+import { ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
 
 export interface BookItem {
   id: string;
@@ -26,7 +27,7 @@ export interface ShelfSectionProps {
   subtitle?: string;
   tagBadge?: string;
   books: BookItem[];
-  onBookShelfToggle?: (bookId: string) => void;
+  onShelfMessage: (message: string) => void;
   savedBooks?: string[];
 }
 
@@ -35,11 +36,11 @@ export interface ShelfSectionProps {
 export const BookCard = ({
   book,
   isSaved,
-  onToggleSave,
+  onShelfMessage,
 }: {
   book: BookItem;
   isSaved: boolean;
-  onToggleSave: () => void;
+  onShelfMessage: (message: string) => void;
 }) => (
   <div className="group relative flex h-[340px] w-full flex-col overflow-hidden rounded-xl border border-[#E5DDD0] bg-white shadow-xs transition-all duration-300 hover:shadow-md hover:border-teal-600">
     {/* Card Image Container */}
@@ -61,23 +62,7 @@ export const BookCard = ({
         <div className="pointer-events-none absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-white/30 via-black/20 to-transparent z-10" />
       </Link>
 
-      {/* Bookmark / Shelf Action Button (Top Right) */}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          onToggleSave();
-        }}
-        className={`absolute top-2 right-2 z-20 p-2 rounded-full transition-all shadow-xs cursor-pointer ${
-          isSaved
-            ? 'bg-teal-700 text-white hover:bg-teal-800'
-            : 'bg-white/90 text-stone-700 hover:text-stone-900 hover:bg-white border border-[#E5DDD0]'
-        }`}
-        aria-label={isSaved ? 'Remove from shelf' : 'Add to shelf'}
-      >
-        {isSaved ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
-      </button>
+      <ShelfSaveAction slug={book.id} title={book.title} saved={isSaved} iconOnly onMessage={onShelfMessage} />
 
       {/* Audience / Curation Badge (Top Left) */}
       {book.badge && (
@@ -118,7 +103,7 @@ export const ShelfSection = ({
   subtitle,
   tagBadge,
   books = [],
-  onBookShelfToggle,
+  onShelfMessage,
   savedBooks = [],
 }: ShelfSectionProps) => {
   const scrollContainer = useRef<HTMLDivElement>(null);
@@ -192,7 +177,7 @@ export const ShelfSection = ({
                 <BookCard
                   book={book}
                   isSaved={isSaved}
-                  onToggleSave={() => onBookShelfToggle && onBookShelfToggle(book.id)}
+                  onShelfMessage={onShelfMessage}
                 />
               </div>
             );

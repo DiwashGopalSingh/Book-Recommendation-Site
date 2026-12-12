@@ -36,18 +36,27 @@ export async function getAllShelvedBooks(userId: string, key?: string) {
 }
 
 export async function mutateShelfItem(userId: string, key: string, changes: {
-  status?: ShelfRow["status"] | "remove" | null; rating?: number | null; privateNote?: string | null;
+  status?: ShelfRow["status"] | "remove"; addOnly?: boolean; rating?: number | null; privateNote?: string | null;
 }) {
   const db = await getDatabase();
   return db.transaction(async tx => {
     const [work] = await getDiscoveryBooks(matchesWork(key), tx);
     if (!work) return null;
-    const removed = changes.status === "remove" || changes.status === null;
+    const removed = changes.status === "remove";
+    let alreadySaved = false;
     let item: ShelvedBookItem | null = null;
-    if (removed) {
-      await tx.delete(userBooks).where(and(eq(userBooks.userId, userId), eq(userBooks.workId, work.id)));
+    const entry = and(eq(userBooks.userId, userId), eq(userBooks.workId, work.id));
+    if (changes.status === "remove") {
+      await tx.delete(userBooks).where(entry);
+    } else if (changes.addOnly) {
+      // Search and recommendation cards can be stale. Never overwrite an existing shelf entry.
+      const [inserted] = await tx.insert(userBooks).values({ userId, workId: work.id, status: "want_to_read" })
+        .onConflictDoNothing({ target: [userBooks.userId, userBooks.workId] }).returning();
+      alreadySaved = !inserted;
+      const row = inserted ?? (await tx.select().from(userBooks).where(entry).limit(1))[0];
+      if (row) item = formatItem(row, work);
     } else {
-      const status = changes.status as ShelfRow["status"] | undefined;
+      const status = changes.status;
       const { rating, privateNote } = changes;
       const [row] = await tx.insert(userBooks).values({
         userId, workId: work.id, status: status ?? "want_to_read", finishedAt: status === "read" ? sql`now()` : null, rating, privateNote,
@@ -63,6 +72,6 @@ export async function mutateShelfItem(userId: string, key: string, changes: {
       item = formatItem(row, work);
     }
     const totalShelved = await tx.$count(userBooks, eq(userBooks.userId, userId));
-    return { success: true, item, removed, totalShelved };
+    return { success: true, item, removed, alreadySaved, totalShelved };
   });
 }

@@ -2,12 +2,11 @@
 
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { ShelfSaveAction } from "@/components/library/ShelfSaveAction";
 import {
   Search,
   ArrowLeft,
-  Bookmark,
-  Check,
   Filter,
   BookOpen,
   Sparkles,
@@ -43,7 +42,6 @@ const SUBJECT_FILTERS = [
 const PAGE_SIZE = 24;
 
 function SearchPageContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const initialQuery = searchParams.get("q") || "";
@@ -128,41 +126,19 @@ function SearchPageContent() {
     fetch('/api/shelves', { cache: 'no-store' }).then(async response => {
       if (!response.ok) return;
       const data = await response.json();
-      if (active) setSavedBooks(data.shelves.map((book: { slug: string }) => book.slug));
+      if (active) {
+        const slugs = data.shelves.map((book: { slug: string }) => book.slug);
+        setSavedBooks(previous => Array.from(new Set<string>([...slugs, ...previous])));
+      }
     }).catch(() => {});
     return () => { active = false; };
   }, []);
 
-  const handleShelfToggle = async (bookSlug: string, bookTitle: string) => {
-    const isSaved = savedBooks.includes(bookSlug);
-    const newSaved = isSaved
-      ? savedBooks.filter((s) => s !== bookSlug)
-      : [...savedBooks, bookSlug];
-
-    setSavedBooks(newSaved);
-
-    try {
-      const response = await fetch("/api/shelves", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          workSlug: bookSlug,
-          status: isSaved ? "remove" : "want_to_read",
-        }),
-      });
-
-      if (!response.ok) throw new Error("Shelf update failed");
-      setToastMessage(
-        isSaved
-          ? `Removed "${bookTitle}" from your shelves`
-          : `Added "${bookTitle}" to your Want to Read shelf`
-      );
-      setTimeout(() => setToastMessage(null), 3000);
-    } catch (err) {
-      setSavedBooks(savedBooks);
-      setToastMessage("Could not update your shelf. Check that you are signed in.");
-    }
-  };
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = setTimeout(() => setToastMessage(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
 
   return (
     <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
@@ -415,27 +391,10 @@ function SearchPageContent() {
                         ) : <span className="text-xs text-[var(--muted)]">Editorial notes only</span>}
                       </div>
 
-                      {/* Shelf Action */}
-                      <button
-                        onClick={() => handleShelfToggle(book.slug, book.title)}
-                        className={`mt-3 w-full flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                          isSaved
-                            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
-                            : "bg-[var(--paper)] text-[var(--ink)] border border-[var(--line)] hover:bg-[var(--shelf-teal)] hover:text-white hover:border-transparent"
-                        }`}
-                      >
-                        {isSaved ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-emerald-500" />
-                            <span>Shelved</span>
-                          </>
-                        ) : (
-                          <>
-                            <Bookmark className="w-3.5 h-3.5" />
-                            <span>Want to Read</span>
-                          </>
-                        )}
-                      </button>
+                      <ShelfSaveAction slug={book.slug} title={book.title} saved={isSaved}
+                        onMessage={setToastMessage}
+                        onSaved={slug => setSavedBooks(previous => previous.includes(slug) ? previous : [...previous, slug])}
+                      />
                     </div>
                   </div>
                 );

@@ -173,7 +173,7 @@ export default function CommunityLibraryPage() {
     }
   };
 
-  const saveShelfStatus = async (bookId: string, newStatus: 'remove' | 'want_to_read' | 'reading') => {
+  const saveShelfStatus = async (bookId: string, newStatus: 'want_to_read' | 'reading') => {
     try {
       const res = await fetch('/api/shelves', {
         method: 'POST',
@@ -184,7 +184,6 @@ export default function CommunityLibraryPage() {
       const data = await res.json();
       window.dispatchEvent(new CustomEvent('shelf-updated', { detail: { count: data.totalShelved } }));
       const messages = {
-        remove: 'Book removed from your private shelf',
         want_to_read: 'Book saved to Want to Read',
         reading: 'Book saved to Reading',
       };
@@ -195,8 +194,10 @@ export default function CommunityLibraryPage() {
     setTimeout(() => setStatusMessage(null), 3000);
   };
 
-  const handleShelfToggle = (bookId: string) =>
-    saveShelfStatus(bookId, savedBooks.includes(bookId) ? 'remove' : 'want_to_read');
+  const showShelfMessage = (message: string) => {
+    setStatusMessage(message);
+    setTimeout(() => setStatusMessage(null), 3000);
+  };
 
   // SSR loading skeleton
   if (!authChecked) {
@@ -376,7 +377,7 @@ export default function CommunityLibraryPage() {
         <PersonalizedRecommendationsSection
           savedBooks={savedBooks}
           preferences={currentUser?.preferences}
-          onShelfToggle={handleShelfToggle}
+          onShelfMessage={showShelfMessage}
           onEditPreferences={() => setIsPreferencesModalOpen(true)}
         />
       </section>
@@ -457,7 +458,7 @@ export default function CommunityLibraryPage() {
               subtitle={`${shelf.subtitle} · ${shelf.books.length} curated volumes`}
               tagBadge={isPreferred ? '★ Matches Your Reading Interests' : undefined}
               books={shelf.books}
-              onBookShelfToggle={handleShelfToggle}
+              onShelfMessage={showShelfMessage}
               savedBooks={savedBooks}
             />
           );

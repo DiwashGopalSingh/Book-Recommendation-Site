@@ -2,21 +2,22 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Sparkles, Bookmark, Check, Compass, Info, ArrowRight, ShieldCheck, Flame, SlidersHorizontal } from 'lucide-react';
+import { ShelfSaveAction } from './ShelfSaveAction';
+import { Sparkles, Check, Compass, Info, ArrowRight, ShieldCheck, Flame, SlidersHorizontal } from 'lucide-react';
 import { SimilarBookMatch, RecommendationResponse } from '@/lib/recommend/engine';
 import { UserPreferences } from '@/lib/auth';
 
 interface PersonalizedRecommendationsSectionProps {
   savedBooks: string[];
   preferences?: UserPreferences;
-  onShelfToggle: (bookId: string) => void;
+  onShelfMessage: (message: string) => void;
   onEditPreferences?: () => void;
 }
 
 export default function PersonalizedRecommendationsSection({
   savedBooks,
   preferences,
-  onShelfToggle,
+  onShelfMessage,
   onEditPreferences,
 }: PersonalizedRecommendationsSectionProps) {
   const [data, setData] = useState<RecommendationResponse | null>(null);
@@ -257,27 +258,7 @@ export default function PersonalizedRecommendationsSection({
                     </p>
                   </div>
 
-                  {/* Shelf Action Button */}
-                  <button
-                    onClick={() => onShelfToggle(book.slug)}
-                    className={`mt-3 w-full flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      isSaved
-                        ? 'bg-emerald-700/15 text-emerald-800 border border-emerald-700/30 hover:bg-emerald-700/25'
-                        : 'bg-[#EFE9DF] text-stone-800 border border-[#DDD5C7] hover:bg-teal-700 hover:text-white'
-                    }`}
-                  >
-                    {isSaved ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-700" />
-                        <span>Shelved</span>
-                      </>
-                    ) : (
-                      <>
-                        <Bookmark className="h-3.5 w-3.5" />
-                        <span>Want to Read</span>
-                      </>
-                    )}
-                  </button>
+                  <ShelfSaveAction slug={book.slug} title={book.title} saved={isSaved} onMessage={onShelfMessage} />
                   <button type="button" disabled={saving} onClick={() => setDismissed(book, true)}
                     aria-label={`Not interested in ${book.title}`}
                     className="mt-2 py-1 text-xs text-stone-600 underline hover:text-stone-900">

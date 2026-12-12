@@ -204,6 +204,30 @@ async function checkDiscovery() {
       const refreshed = await shelvesApi.GET(new NextRequest(shelfUrl + "?slug=" + second.slug, { headers }));
       assert.equal((await refreshed.json()).entry.status, status);
     }
+    const postShelf = (changes: object) => shelvesApi.POST(new NextRequest(shelfUrl, {
+      method: "POST", headers, body: JSON.stringify({ slug: second.slug, ...changes }),
+    }));
+    const beforeQuickSave = await mutateShelfItem(reader.id, second.slug, {
+      status: "read", rating: 4, privateNote: "Keep this note",
+    });
+    const quickSave = { status: "want_to_read", addOnly: true };
+    const staleSave = await (await postShelf(quickSave)).json();
+    assert.equal(staleSave.alreadySaved, true);
+    assert.deepEqual(staleSave.item, beforeQuickSave?.item);
+    assert.equal((await postShelf({ status: null })).status, 400);
+    assert.equal((await postShelf({ status: "remove", addOnly: true })).status, 400);
+    assert.deepEqual((await getAllShelvedBooks(reader.id, second.slug))[0], beforeQuickSave?.item);
+    const moved = await (await postShelf({ status: "reading" })).json();
+    assert.equal(moved.item.rating, 4);
+    assert.equal(moved.item.privateNote, "Keep this note");
+    const removed = await (await postShelf({ status: "remove" })).json();
+    assert.equal(removed.removed, true);
+    assert.equal(removed.item, null);
+    const added = await (await postShelf(quickSave)).json();
+    assert.equal(added.alreadySaved, false);
+    assert.equal(added.item.status, "want_to_read");
+    assert.equal(added.item.rating, null);
+    assert.equal(added.totalShelved, removed.totalShelved + 1);
     await mutateShelfItem(reader.id, second.slug, { status: "remove" });
     const url = "http://localhost/api/recommendations";
     for (const response of [

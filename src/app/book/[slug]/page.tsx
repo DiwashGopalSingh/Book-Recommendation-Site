@@ -69,7 +69,7 @@ export default async function BookDetailPage({ params }: BookPageProps) {
                   Read editorial notes
                 </Link>
               )}
-              <BookDetailClientActions workId={work.id} workSlug={work.slug} />
+              <BookDetailClientActions workId={work.id} workSlug={work.slug} title={work.title} />
             </div>
 
           </div>

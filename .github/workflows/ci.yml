@@ -23,3 +23,9 @@ jobs:
           echo '<!doctype html><title>Starting</title><div id="root"></div><script src="marks.js"></script>' > "$RUNNER_TEMP/marks.html"
           google-chrome --headless --disable-gpu --no-sandbox --virtual-time-budget=5000 --dump-dom "file://$RUNNER_TEMP/marks.html" > "$RUNNER_TEMP/result.html"
           grep -o '<title>[^<]*</title>' "$RUNNER_TEMP/result.html" | grep -Fx '<title>Reader test passed</title>'
+      - name: Test safe shelf controls in Chrome
+        run: |
+          node_modules/.bin/esbuild scripts/test-shelf-actions.jsx --bundle --jsx=automatic --define:process.env.NODE_ENV='"production"' --define:process.env='{}' --outfile="$RUNNER_TEMP/shelf.js"
+          echo '<!doctype html><title>Starting</title><div id="root"></div><script src="shelf.js"></script>' > "$RUNNER_TEMP/shelf.html"
+          google-chrome --headless --disable-gpu --no-sandbox --virtual-time-budget=5000 --dump-dom "file://$RUNNER_TEMP/shelf.html" > "$RUNNER_TEMP/shelf-result.html"
+          grep -o '<title>[^<]*</title>' "$RUNNER_TEMP/shelf-result.html" | grep -Fx '<title>Shelf test passed</title>'

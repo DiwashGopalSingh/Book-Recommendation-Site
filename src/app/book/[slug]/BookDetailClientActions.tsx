@@ -1,96 +1,80 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Bookmark, Check, Star, BookOpen, Clock, Heart, Trash2 } from "lucide-react";
+import { Bookmark, Check, Star, BookOpen, Clock, Trash2 } from "lucide-react";
+
+import { confirmShelfRemoval } from "@/lib/confirmShelfRemoval";
 
 interface Props {
+  title: string;
   workId: string;
   workSlug: string;
 }
 
-export default function BookDetailClientActions({ workId, workSlug }: Props) {
+export default function BookDetailClientActions({ workId, workSlug, title }: Props) {
   const [status, setStatus] = useState<string | null>(null);
   const [rating, setRating] = useState<number | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setStatus(null);
+    setRating(null);
     async function loadShelfStatus() {
+      const query = new URLSearchParams(workSlug ? { slug: workSlug } : { workId });
       try {
-        const queryParam = workSlug ? `slug=${encodeURIComponent(workSlug)}` : `workId=${workId}`;
-        const res = await fetch(`/api/shelves?${queryParam}`);
-        const data = await res.json();
-        if (data.entry) {
-          setStatus(data.entry.status);
-          setRating(data.entry.rating);
+        const res = await fetch(`/api/shelves?${query}`, { signal: controller.signal, cache: "no-store" });
+        if (res.status === 401) {
+          setSavedMessage("Sign in to manage your shelf.");
+          return;
         }
-      } catch (err) {
-        console.error("Failed to load shelf status:", err);
+        if (!res.ok) throw new Error("Shelf unavailable");
+        const { entry } = await res.json();
+        if (controller.signal.aborted) return;
+        setStatus(entry?.status ?? null);
+        setRating(entry?.rating ?? null);
+        setSavedMessage(null);
+        setLoading(false);
+      } catch {
+        if (!controller.signal.aborted) setSavedMessage("Could not load your shelf. Reload to try again.");
       }
     }
-    loadShelfStatus();
+    void loadShelfStatus();
+    return () => controller.abort();
   }, [workId, workSlug]);
 
-  const handleShelfChange = async (newStatus: string) => {
-    const updatedStatus = status === newStatus ? null : newStatus;
-
+  const saveChange = async (changes: { status?: string; rating?: number | null }) => {
+    if (loading || (changes.status && changes.status === status && changes.rating === undefined)) return;
+    if (changes.status === "remove" && !confirmShelfRemoval(title)) return;
     setLoading(true);
-
     try {
       const res = await fetch("/api/shelves", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          workId,
-          workSlug,
-          status: updatedStatus || "remove",
-          rating,
-        }),
+        body: JSON.stringify({ workId, workSlug, ...changes }),
       });
-
       if (!res.ok) throw new Error("Shelf update failed");
-      const data = await res.json();
-      setStatus(updatedStatus);
-      setSavedMessage(
-        updatedStatus ? `Added to "${formatShelfName(updatedStatus)}"` : "Removed from shelves"
-      );
+      const { item, removed, totalShelved } = await res.json();
+      setStatus(item?.status ?? null);
+      setRating(item?.rating ?? null);
+      if (removed) setSavedMessage("Removed from My Shelf");
+      else if (changes.rating !== undefined) setSavedMessage(item.rating ? `Rated ${item.rating} stars` : "Rating cleared");
+      else setSavedMessage(`Saved to ${formatShelfName(item.status)}`);
+      window.dispatchEvent(new CustomEvent("shelf-updated", { detail: { count: totalShelved } }));
       setTimeout(() => setSavedMessage(null), 3000);
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(
-          new CustomEvent("shelf-updated", { detail: { count: data.totalShelved } })
-        );
-      }
-    } catch (err) {
+    } catch {
       setSavedMessage("Could not save your shelf change. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleRating = async (val: number) => {
-    const newRating = rating === val ? null : val;
-
-
-    try {
-      const res = await fetch("/api/shelves", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          workId,
-          workSlug,
-          status: status || "read", // default to read if giving rating
-          rating: newRating,
-        }),
-      });
-      if (!res.ok) throw new Error("Rating update failed");
-      setRating(newRating);
-      if (!status) setStatus("read");
-      setSavedMessage(newRating ? `Rated ${newRating} stars` : "Rating cleared");
-      setTimeout(() => setSavedMessage(null), 2500);
-    } catch (err) {
-      setSavedMessage("Could not save your rating. Please try again.");
-    }
-  };
+  const handleRating = (star: number) => saveChange({
+    ...(status ? {} : { status: "read" }),
+    rating: rating === star ? null : star,
+  });
 
   const formatShelfName = (s: string) => {
     switch (s) {
@@ -108,14 +92,13 @@ export default function BookDetailClientActions({ workId, workSlug }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-4 p-5 rounded-2xl bg-[var(--surface)] border border-[var(--line)] shadow-sm">
+    <div id="my-shelf" className="scroll-mt-24 flex flex-col gap-4 p-5 rounded-2xl bg-[var(--surface)] border border-[var(--line)] shadow-sm">
       <div className="flex items-center justify-between">
         <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
           My Private Shelf
         </h3>
         {savedMessage && (
-          <span className="text-xs font-semibold text-[var(--shelf-teal)] animate-fade-in flex items-center gap-1">
-            <Check className="w-3.5 h-3.5" />
+          <span role="status" className="text-xs font-semibold text-[var(--shelf-teal)] animate-fade-in">
             {savedMessage}
           </span>
         )}
@@ -124,8 +107,9 @@ export default function BookDetailClientActions({ workId, workSlug }: Props) {
       {/* Shelf Buttons */}
       <div className="grid grid-cols-2 gap-2">
         <button
-          onClick={() => handleShelfChange("want_to_read")}
-          disabled={loading}
+          onClick={() => saveChange({ status: "want_to_read" })}
+          aria-pressed={status === "want_to_read"}
+          disabled={loading || status === "want_to_read"}
           className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all ${
             status === "want_to_read"
               ? "bg-[var(--shelf-teal)] text-white shadow-md shadow-[var(--shelf-teal)]/20"
@@ -137,8 +121,9 @@ export default function BookDetailClientActions({ workId, workSlug }: Props) {
         </button>
 
         <button
-          onClick={() => handleShelfChange("reading")}
-          disabled={loading}
+          onClick={() => saveChange({ status: "reading" })}
+          aria-pressed={status === "reading"}
+          disabled={loading || status === "reading"}
           className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all ${
             status === "reading"
               ? "bg-[var(--bookmark-amber)] text-white shadow-md shadow-[var(--bookmark-amber)]/20"
@@ -150,8 +135,9 @@ export default function BookDetailClientActions({ workId, workSlug }: Props) {
         </button>
 
         <button
-          onClick={() => handleShelfChange("read")}
-          disabled={loading}
+          onClick={() => saveChange({ status: "read" })}
+          aria-pressed={status === "read"}
+          disabled={loading || status === "read"}
           className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all ${
             status === "read"
               ? "bg-[var(--moss)] text-white shadow-md shadow-[var(--moss)]/20"
@@ -163,8 +149,9 @@ export default function BookDetailClientActions({ workId, workSlug }: Props) {
         </button>
 
         <button
-          onClick={() => handleShelfChange("did_not_finish")}
-          disabled={loading}
+          onClick={() => saveChange({ status: "did_not_finish" })}
+          aria-pressed={status === "did_not_finish"}
+          disabled={loading || status === "did_not_finish"}
           className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all ${
             status === "did_not_finish"
               ? "bg-[var(--brick)] text-white shadow-md shadow-[var(--brick)]/20"
@@ -180,7 +167,7 @@ export default function BookDetailClientActions({ workId, workSlug }: Props) {
       {status && (
         <button
           type="button"
-          onClick={() => handleShelfChange("remove")}
+          onClick={() => saveChange({ status: "remove" })}
           disabled={loading}
           className="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-medium text-red-500 hover:text-red-400 bg-red-500/10 hover:bg-red-500/15 border border-red-500/20 transition-all cursor-pointer"
         >
@@ -202,6 +189,7 @@ export default function BookDetailClientActions({ workId, workSlug }: Props) {
             <button
               key={star}
               onClick={() => handleRating(star)}
+              disabled={loading}
               className="p-1 text-[var(--muted)] hover:text-[var(--bookmark-amber)] transition-colors"
               title={`${star} stars`}
             >

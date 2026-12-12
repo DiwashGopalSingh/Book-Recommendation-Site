@@ -15,6 +15,7 @@ import {
   Layers,
   ArrowRight,
 } from 'lucide-react';
+import { confirmShelfRemoval } from '@/lib/confirmShelfRemoval';
 import type { ShelvedBookItem } from '@/lib/catalog/shelfStore';
 
 interface MyShelfModalProps {
@@ -114,7 +115,6 @@ export default function MyShelfModal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           slug,
-          status: existing?.status || 'read',
           rating: newRating,
         }),
       });
@@ -134,6 +134,7 @@ export default function MyShelfModal({
   };
 
   const handleRemoveBook = async (slug: string, title: string) => {
+    if (!confirmShelfRemoval(title)) return;
     try {
       const res = await fetch('/api/shelves', {
         method: 'POST',
@@ -142,8 +143,7 @@ export default function MyShelfModal({
       });
       if (!res.ok) throw new Error("Shelf update failed");
       const data = await res.json();
-      const updated = shelvedBooks.filter((b) => b.slug !== slug);
-      setShelvedBooks(updated);
+      setShelvedBooks(previous => previous.filter(book => book.slug !== slug));
       if (onShelfUpdated) onShelfUpdated(data.totalShelved);
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('shelf-updated', { detail: { count: data.totalShelved } }));
@@ -368,7 +368,7 @@ export default function MyShelfModal({
                       <ExternalLink className="h-4 w-4" />
                     </Link>
 
-                    {/* 1-Click Remove Button */}
+                    {/* Remove from shelf */}
                     <button
                       onClick={() => handleRemoveBook(item.slug, item.title)}
                       className="inline-flex items-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-medium text-red-700 hover:text-white bg-red-50 hover:bg-red-600 border border-red-200 transition-all cursor-pointer"
