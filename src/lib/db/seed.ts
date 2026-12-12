@@ -15,7 +15,7 @@ export async function runSeed() {
 }
 
 type SeedBook = Omit<(typeof originalBooks)[number], "pages" | "openLibraryWorkId" | "authorBio" | "year" | "curatorNote"> & {
-  openLibraryWorkId?: string; pages?: number; authorBio?: string; year?: number; curatorNote?: string;
+  openLibraryWorkId?: string; pages?: number; pageCountSource?: string; authorBio?: string; year?: number; curatorNote?: string;
 };
 
 async function seedBatch(name: string, books: SeedBook[]) {
@@ -71,7 +71,8 @@ async function seedBatch(name: string, books: SeedBook[]) {
       const position = positions.get(listId) ?? 0;
       positions.set(listId, position + 1);
       if (!hasMembership.has(workId + "/" + listId)) listRows.push({workId, listId, position, note: b.curatorNote});
-      if (!hasEdition.has(workId)) editionRows.push({workId, pageCount: b.pages, coverUrl: b.coverUrl, language: b.language,
+      if (!hasEdition.has(workId)) editionRows.push({workId, pageCount: b.pages, pageCountSource: b.pageCountSource,
+        coverUrl: b.coverUrl, language: b.language,
         coverSource: b.coverUrl.startsWith("https://www.gutenberg.org/") ? "gutenberg" : "openlibrary_archive",
         coverAttribution: b.coverUrl.startsWith("https://www.gutenberg.org/") ? "Project Gutenberg" : "Public Domain / Open Library"});
       authorLinks.push({workId, authorId: authorIds.get(b.authorSlug)!});

@@ -18,7 +18,9 @@
     "genre": "Poetry, Epics & Classical Verse",
     "genreSlug": "poetry-verse",
     "genreBadge": "Poetry & Epics",
-    "gutenbergId": "680"
+    "gutenbergId": "680",
+    "pages": 98,
+    "pageCountSource": "OL7049439M"
   },
   {
     "slug": "the-crescent-moon",
@@ -39,7 +41,9 @@
     "genre": "Poetry, Epics & Classical Verse",
     "genreSlug": "poetry-verse",
     "genreBadge": "Poetry & Epics",
-    "gutenbergId": "6520"
+    "gutenbergId": "6520",
+    "pages": 82,
+    "pageCountSource": "OL23291708M"
   },
   {
     "slug": "the-enchanted-castle",
@@ -60,7 +64,9 @@
     "genre": "Children's & Young Adult Classics",
     "genreSlug": "childrens-ya",
     "genreBadge": "Children's & YA",
-    "gutenbergId": "3536"
+    "gutenbergId": "3536",
+    "pages": 352,
+    "pageCountSource": "OL22879417M"
   },
   {
     "slug": "the-patchwork-girl-of-oz",
@@ -82,6 +88,8 @@
     "genre": "Children's & Young Adult Classics",
     "genreSlug": "childrens-ya",
     "genreBadge": "Children's & YA",
-    "gutenbergId": "955"
+    "gutenbergId": "955",
+    "pages": 340,
+    "pageCountSource": "OL5454182M"
   }
 ]

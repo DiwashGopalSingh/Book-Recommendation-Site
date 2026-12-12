@@ -1,3 +1,4 @@
+import { validPageCount } from "./pageCount";
 import { CATALOG_GENRES, type CatalogBook } from "./books-500";
 import { getDatabase } from "../db";
 import type { SQL } from "drizzle-orm";
@@ -40,7 +41,7 @@ export async function getDiscoveryBooks(filter?: SQL, connection?: Awaited<Retur
     return {
       id: work.id, slug: work.slug, title: work.title, subtitle: work.subtitle ?? undefined,
       authorBio: author?.bio ?? "", authorName: author?.name ?? "Unknown Author", authorSlug: author?.slug ?? "",
-      year: work.firstPublishYear, pages: edition?.pageCount ?? null, audienceLevel: work.audienceLevel,
+      year: work.firstPublishYear, pages: validPageCount(edition?.pageCount), audienceLevel: work.audienceLevel,
       coverUrl: edition?.coverUrl ?? "/books/moby-dick.jpg", subjects,
       description: work.description ?? "", curatorNote: membership?.note ?? "",
       genre: membership?.list.title ?? genre?.name ?? subjects[0] ?? "", genreBadge: genre?.badge ?? subjects[0] ?? "Unclassified",

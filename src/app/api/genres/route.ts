@@ -29,7 +29,7 @@ export async function GET() {
         id: book.slug, title: book.title, author: book.authorName, cover: book.coverUrl,
         year: book.year == null ? "" : book.year < 0 ? Math.abs(book.year) + " BCE" : String(book.year),
         genre: group.title, badge: group.badge, audience: book.audienceLevel,
-        pages: book.pages ?? 0, readUrl: "/book/" + book.slug,
+        pages: book.pages, readUrl: "/book/" + book.slug,
         rating: ratings ? Number(Number(ratings.average).toFixed(1)) : null,
         ratingCount: ratings?.count ?? 0,
         reviewCount: ratings?.count ?? 0, // Existing API clients use this name for the count.

@@ -1,3 +1,4 @@
+import { formatPageCount } from '@/lib/catalog/pageCount';
 import { CommunityRating } from './CommunityRating';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function FeaturedBookDetails({ currentBook, shelf, onShelfChange }: Props) {
+  const length = formatPageCount(currentBook.pages);
   return (
     <AnimatePresence mode="wait">
       <motion.div
@@ -43,8 +45,7 @@ export function FeaturedBookDetails({ currentBook, shelf, onShelfChange }: Props
           <div className="flex items-center gap-1">
             <CommunityRating average={currentBook.rating} count={currentBook.ratingCount} />
           </div>
-          <div>·</div>
-          <div>{currentBook.pages} pages</div>
+          {length && <><div>·</div><div>{length}</div></>}
           <div>·</div>
           <div className="capitalize">{currentBook.genre}</div>
         </div>

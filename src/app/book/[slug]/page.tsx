@@ -1,3 +1,4 @@
+import { formatPageCount } from "@/lib/catalog/pageCount";
 import { getDiscoveryBooks } from "@/lib/catalog/discovery";
 import { notFound } from "next/navigation";
 import { ContinueReading } from "@/components/library/ContinueReading";
@@ -24,6 +25,8 @@ export default async function BookDetailPage({ params }: BookPageProps) {
 
   const { work, author, editions, subjects } = data;
   const primaryEdition = editions[0];
+  const length = formatPageCount(primaryEdition?.pageCount);
+  const printEdition = length && primaryEdition?.pageCountSource;
   const coverUrl = primaryEdition?.coverUrl || "/books/moby-dick.jpg";
   const similarBooks = getSimilarBooks(slug, 6, await getDiscoveryBooks());
 
@@ -121,10 +124,17 @@ export default async function BookDetailPage({ params }: BookPageProps) {
               <div className="flex flex-col">
                 <span className="text-xs text-[var(--muted)] uppercase tracking-wider font-semibold flex items-center gap-1">
                   <Layers className="w-3.5 h-3.5 text-[var(--bookmark-amber)]" />
-                  Length
+                  {printEdition ? "Print length" : "Length"}
                 </span>
                 <span className="font-serif font-bold text-base mt-0.5">
-                  {primaryEdition?.pageCount || 250} pages
+                  {printEdition ? (
+                    <a href={`https://openlibrary.org/books/${printEdition}`}
+                      title="View this print edition on Open Library"
+                      target="_blank" rel="noopener noreferrer"
+                      className="underline decoration-dotted underline-offset-4">
+                      {length}
+                    </a>
+                  ) : length ?? "Unavailable"}
                 </span>
               </div>
 

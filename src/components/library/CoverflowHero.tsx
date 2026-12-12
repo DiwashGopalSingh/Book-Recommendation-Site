@@ -22,7 +22,7 @@ export interface FeaturedBook {
   audience: 'children' | 'teen' | 'adult' | 'all' | 'unknown';
   cover: string;
   description: string;
-  pages: number;
+  pages: number | null;
   readUrl: string;
   rating: number | null;
   ratingCount: number;

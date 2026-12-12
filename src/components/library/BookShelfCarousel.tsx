@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from 'react';
 import Image from 'next/image';
+import { formatPageCount } from '@/lib/catalog/pageCount';
 import { CommunityRating } from './CommunityRating';
 import Link from 'next/link';
 import { ShelfSaveAction } from './ShelfSaveAction';
@@ -17,7 +18,7 @@ export interface BookItem {
   audience: 'children' | 'teen' | 'adult' | 'all' | 'unknown';
   rating: number | null;
   ratingCount: number;
-  pages: number;
+  pages: number | null;
   genre: string;
   readUrl: string;
 }
@@ -91,7 +92,7 @@ export const BookCard = ({
           <CommunityRating average={book.rating} count={book.ratingCount} />
         </span>
         <span className="text-[11px] font-semibold text-emerald-700">
-          {book.pages} pages
+          {formatPageCount(book.pages)}
         </span>
       </div>
     </div>

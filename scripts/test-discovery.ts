@@ -9,6 +9,7 @@ import additions from "../src/lib/catalog/gutenberg-additions.json";
 import expansion from "../src/lib/catalog/gutenberg-100.json";
 import { runSeed } from "../src/lib/db/seed";
 import { mutateShelfItem, getAllShelvedBooks } from "../src/lib/catalog/shelfStore";
+import { formatPageCount } from "../src/lib/catalog/pageCount";
 import { getBookBySlug } from "../src/lib/catalog/queries";
 import * as genres from "../src/app/api/genres/route";
 import * as authApi from "../src/app/api/auth/route";
@@ -59,6 +60,45 @@ async function checkGutenbergRepair(client: PGlite) {
     `);
     await client.exec(migration);
     assert.deepEqual(await links(), seeded.map(row => row.id === "68283" ? { ...row, id: "manual" } : row));
+  } finally {
+    await client.exec("ROLLBACK");
+  }
+}
+
+async function checkPageCounts(client: PGlite) {
+  for (const count of [null, undefined, 0, -1]) assert.equal(formatPageCount(count), null);
+  assert.equal(formatPageCount(1), "1 page");
+  assert.equal(formatPageCount(250), "250 pages");
+
+  const catalog = [...additions, ...expansion];
+  const expected = new Map(catalog.map(book => [book.slug, book]));
+  const readLengths = async () => (await client.query<{ slug: string; pages: number; source: string }>(`
+    SELECT w.slug, e.page_count AS pages, e.page_count_source AS source
+    FROM editions e JOIN works w ON w.id = e.work_id
+    WHERE e.cover_source = 'gutenberg' ORDER BY w.slug
+  `)).rows;
+  const seeded = await readLengths();
+  assert.equal(seeded.length, 104);
+  for (const row of seeded) {
+    const book = expected.get(row.slug);
+    assert.ok(book && Number.isInteger(row.pages) && row.pages > 0, row.slug);
+    assert.equal(row.pages, book.pages);
+    assert.equal(row.source, book.pageCountSource);
+    assert.match(row.source, /^OL\d+M$/);
+  }
+
+  // Replay the data update on an already-seeded database, including a manual edit.
+  const [, backfill] = readFileSync("drizzle/0009_catalog_page_counts.sql", "utf8").split("--> statement-breakpoint");
+  await client.exec("BEGIN");
+  try {
+    await client.exec("UPDATE editions SET page_count = NULL, page_count_source = NULL WHERE cover_source = 'gutenberg'");
+    await client.exec(backfill);
+    assert.deepEqual(await readLengths(), seeded);
+    await client.exec("UPDATE editions SET page_count = 250, page_count_source = NULL WHERE page_count_source = 'OL7049439M'");
+    await client.exec(backfill);
+    const manual = (await readLengths()).find(row => row.slug === "the-golden-threshold");
+    assert.equal(manual?.pages, 250);
+    assert.equal(manual?.source, null);
   } finally {
     await client.exec("ROLLBACK");
   }
@@ -284,6 +324,9 @@ async function checkDiscovery() {
     assert.equal((await similar.json()).similar[0].slug, second.slug);
     await runSeed();
     await checkGutenbergRepair(client);
+    await checkPageCounts(client);
+    assert.equal((await find("q=The%20Golden%20Threshold")).books[0].pageCount, 98);
+    assert.equal((await find("q=Test%20Almanac")).books[0].pageCount, null);
     assert.equal((await find("q=Paris%20in%20the%20Twentieth%20Century&fullText=1")).total, 0);
     const readable = await find("fullText=1&limit=500");
     assert.ok(readable.total > 0 && readable.total < (await find("limit=1")).total);
@@ -317,6 +360,14 @@ async function checkDiscovery() {
     assert.equal((await getAllShelvedBooks(reader.id, book.id))[0].title, "Catalog edit");
     const shelves = await (await genres.GET()).json();
     assert.equal(shelves.totalBooks, workCount - 1);
+    const lengths = new Map<string, number | null>();
+    for (const shelf of shelves.shelves) {
+      for (const card of shelf.books) lengths.set(card.id, card.pages);
+    }
+    for (const seed of [...originals, ...additions, ...expansion]) {
+      assert.equal(lengths.get(seed.slug), seed.pages, seed.slug);
+    }
+    assert.equal(lengths.get("test-almanac"), null);
     assert.ok(shelves.shelves.some((s: { books: { title: string }[] }) => s.books.some(b => b.title === "Catalog edit")));
     const featuredSlug = shelves.featuredBooks[0].id;
     const [otherReader] = await db.insert(schema.users).values({ displayName: "Second reader" }).returning();
@@ -348,7 +399,12 @@ async function checkDiscovery() {
     try {
       assert.equal((await getBookBySlug("moby-dick"))?.hasFullText, true);
       const notes = await read.GET(readerRequest, { params: Promise.resolve({ slug: "test-almanac" }) });
-      assert.equal((await notes.json()).source, "curated");
+      const noteData = await notes.json();
+      assert.equal(noteData.source, "curated");
+      assert.equal(noteData.book.pages, null);
+      const dragons = await read.GET(readerRequest, { params: Promise.resolve({ slug: "the-book-of-dragons" }) });
+      assert.equal((await dragons.json()).book.pages, 160);
+      fetchedUrl = "";
       const fetchText = globalThis.fetch;
       const getReaderBook = (slug: string) => read.GET(readerRequest, { params: Promise.resolve({ slug }) });
       assert.equal((await (await getReaderBook("paris-in-the-twentieth-century")).json()).source, "curated");

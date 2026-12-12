@@ -1,3 +1,4 @@
+import { validPageCount } from "./pageCount";
 import { getDatabase, externalIds, works, editions, authors, workAuthors, subjects, workSubjects, curatedLists, curatedListItems } from "../db";
 import { eq, asc, and, ne } from "drizzle-orm";
 
@@ -11,7 +12,7 @@ export interface BookDetail {
   firstPublishYear: number | null;
   audienceLevel: string;
   coverUrl: string;
-  pageCount: number;
+  pageCount: number | null;
   description: string | null;
   curatorNote?: string;
   subjects: string[];
@@ -71,6 +72,7 @@ export async function getCuratedListWithBooks(slug: string) {
         })
         .from(editions)
         .where(eq(editions.workId, item.workId))
+        .orderBy(asc(editions.createdAt), asc(editions.id))
         .limit(1);
 
       // Fetch Subjects
@@ -90,7 +92,7 @@ export async function getCuratedListWithBooks(slug: string) {
         firstPublishYear: item.year,
         audienceLevel: item.audienceLevel,
         coverUrl: editionRes[0]?.coverUrl || "/books/moby-dick.jpg",
-        pageCount: editionRes[0]?.pageCount || 250,
+        pageCount: validPageCount(editionRes[0]?.pageCount),
         description: item.description,
         curatorNote: item.curatorNote || undefined,
         subjects: subjectRes.map((s) => s.name),

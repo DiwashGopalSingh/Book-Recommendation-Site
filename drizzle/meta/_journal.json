@@ -64,6 +64,13 @@
       "when": 1795533935445,
       "tag": "0008_repair_gutenberg_editions",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795533935446,
+      "tag": "0009_catalog_page_counts",
+      "breakpoints": true
     }
   ]
 }

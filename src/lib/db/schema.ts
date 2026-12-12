@@ -71,6 +71,7 @@ export const editions = pgTable(
     publisher: text("publisher"),
     publishDate: text("publish_date"),
     pageCount: integer("page_count"),
+    pageCountSource: text("page_count_source"), // Open Library edition ID for the print length
     format: text("format").default("paperback"), // paperback, hardcover, ebook
     coverUrl: text("cover_url"),
     coverStorageKey: text("cover_storage_key"),

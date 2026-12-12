@@ -226,7 +226,7 @@ export async function ingestOpenSourceBooks(maxBooks = 150) {
         coverUrl,
         coverSource: "gutenberg_archive",
         coverAttribution: "Public Domain / Project Gutenberg",
-        pageCount: 150 + Math.floor((book.download_count % 350)),
+        pageCount: null, // Gutenberg download totals do not describe pagination.
         language: "en",
       });
 

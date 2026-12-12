@@ -21,7 +21,7 @@ interface ReaderResponse {
     authorBio?: string;
     coverUrl: string;
     year: number;
-    pages: number;
+    pages: number | null;
     genre: string;
     audienceLevel: string;
     curatorNote?: string;
@@ -167,7 +167,7 @@ export async function GET(
   const { title, description, curatorNote, authorBio } = book;
   const bookMeta = {
     slug, title, description, curatorNote, authorBio, subtitle: book.subtitle, authorName: book.authorName,
-    coverUrl: book.coverUrl, year: book.year ?? 0, pages: book.pages ?? 0,
+    coverUrl: book.coverUrl, year: book.year ?? 0, pages: book.pages,
     genre: book.genre, audienceLevel: book.audienceLevel,
   };
   let chapters: ReaderChapter[] = [];

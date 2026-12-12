@@ -67,6 +67,8 @@ The seed catalog contains **604 books**, including **558 with linked Gutenberg e
 | [gutenberg-100.json](src/lib/catalog/gutenberg-100.json) | 100 | 100 |
 | **Total** | **604** | **558** |
 
+Book lengths refer to print editions. For the 104 Gutenberg additions, the **Print length** link on each book page opens the Open Library edition used for the count. The digital reader divides text into sections independently of print pagination. If a future import lacks a page count, the detail page displays **Unavailable** and the shelf omits the length.
+
 The **Full text available** filter uses the stored Gutenberg identifiers. Loading an edition also depends on its source being reachable. The production check compares full-text search with the seed catalog and opens sample books to verify their contents. Individual text downloads for every linked edition remain unverified.
 
 Choose **Read on Padhante** to open `/book/[slug]/read`. The reader fetches the edition on the server, retries through the Gutenberg foundation mirror when needed, and splits the text into chapters or reading sections. A failed full-text download shows a **Try again** button. For selected works published in anthologies, the reader uses section headings to isolate the requested text. Books without a verified edition display their editorial notes.

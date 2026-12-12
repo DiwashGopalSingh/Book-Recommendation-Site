@@ -38,7 +38,7 @@ interface ReaderData {
     authorBio?: string;
     coverUrl: string;
     year: number;
-    pages: number;
+    pages: number | null;
     genre: string;
     audienceLevel: string;
     curatorNote?: string;
