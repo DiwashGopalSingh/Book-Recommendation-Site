@@ -1,22 +1,19 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ShelfSaveAction } from "@/components/library/ShelfSaveAction";
 import {
   Search,
   ArrowLeft,
-  Filter,
   BookOpen,
   Sparkles,
   X,
-  Compass,
-  ArrowRight,
   Layers,
 } from "lucide-react";
-import { SearchResultBook } from "@/lib/catalog/search";
-import { SimilarBookMatch } from "@/lib/recommend/engine";
+import type { SearchResultBook } from "@/lib/catalog/search";
+import type { SimilarBookMatch } from "@/lib/recommend/engine";
 
 const AUDIENCE_FILTERS = [
   { label: "All Ages", value: "all" },
@@ -41,26 +38,37 @@ const SUBJECT_FILTERS = [
 
 const PAGE_SIZE = 24;
 
+type SearchChange = { page: number } | Partial<Record<"q" | "audience" | "subject" | "fullText", string>>;
+
+function updateSearch(change: SearchChange, method: "pushState" | "replaceState" = "pushState") {
+  // Start with the live URL so a filter click also includes the latest keystroke.
+  const url = new URL(window.location.href);
+  const params = url.searchParams;
+  if ("page" in change) {
+    if (change.page > 1) params.set("page", String(change.page));
+    else params.delete("page");
+  } else {
+    for (const [key, value] of Object.entries(change)) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
+    params.delete("page");
+  }
+  if (url.href !== window.location.href) window.history[method](null, "", url);
+}
+
 function SearchPageContent() {
   const searchParams = useSearchParams();
-
-  const initialQuery = searchParams.get("q") || "";
-  const initialAudience = searchParams.get("audience") || "all";
-  const initialSubject = searchParams.get("subject") || "All Subjects";
-
-  const [query, setQuery] = useState(initialQuery);
-  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
-  const [audience, setAudience] = useState(initialAudience);
-  const [subject, setSubject] = useState(initialSubject);
+  const query = searchParams.get("q") || "";
+  const audience = searchParams.get("audience") || "all";
+  const subject = searchParams.get("subject") || "All Subjects";
   const fullText = searchParams.get("fullText") === "1";
-  function changeFullText(enabled: boolean) {
-    const params = new URLSearchParams(window.location.search);
-    if (enabled) params.set("fullText", "1");
-    else params.delete("fullText");
-    window.history.replaceState(null, "", params.size ? `/search?${params}` : "/search");
-    setPage(0);
-  }
-  const [page, setPage] = useState(0);
+  const rawPage = searchParams.get("page") ?? "1";
+  const page = /^[1-9]\d*$/.test(rawPage) && Number.isSafeInteger(Number(rawPage) * PAGE_SIZE)
+    ? Number(rawPage) : 1;
+  const offset = (page - 1) * PAGE_SIZE;
+  const [input, setInput] = useState(query);
+  const lastTypedUrl = useRef<string | null>(null);
   const [searchError, setSearchError] = useState(false);
   const [retry, setRetry] = useState(0);
   const [books, setBooks] = useState<SearchResultBook[]>([]);
@@ -71,36 +79,48 @@ function SearchPageContent() {
   const [savedBooks, setSavedBooks] = useState<string[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Debounce typing input
+  // Update the address immediately. Group successive keystrokes into one history entry.
+  function changeQuery(value: string) {
+    setInput(value);
+    updateSearch({ q: value }, lastTypedUrl.current === window.location.href ? "replaceState" : "pushState");
+    lastTypedUrl.current = window.location.href;
+  }
+
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedQuery(query);
-      setPage(0);
-    }, 180);
-    return () => clearTimeout(handler);
+    // Back/Forward can change the text while the search input is still focused.
+    if (lastTypedUrl.current !== window.location.href) {
+      lastTypedUrl.current = null;
+      setInput(query);
+    }
   }, [query]);
 
   // Fetch search results and recommendations
   useEffect(() => {
-    let isCurrent = true;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const requestedUrl = window.location.href;
     setLoading(true);
     setSearchError(false);
 
-    const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(page * PAGE_SIZE) });
+    const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(offset) });
     if (fullText) params.set("fullText", "1");
-    if (debouncedQuery) params.set("q", debouncedQuery);
+    if (query) params.set("q", query);
     if (audience && audience !== "all") params.set("audience", audience);
     if (subject && subject !== "All Subjects") params.set("subject", subject);
 
-    fetch(`/api/search?${params.toString()}`)
-      .then(res => {
+    async function loadResults() {
+      try {
+        if (rawPage !== String(page)) {
+          if (window.location.href === requestedUrl) updateSearch({ page }, "replaceState");
+          return;
+        }
+        const res = await fetch(`/api/search?${params}`, { signal });
         if (!res.ok) throw new Error("Search request failed");
-        return res.json();
-      })
-      .then((data) => {
-        if (!isCurrent) return;
-        if (page > 0 && page * PAGE_SIZE >= data.total) {
-          setPage(Math.max(0, Math.ceil(data.total / PAGE_SIZE) - 1));
+        const data = await res.json();
+        if (signal.aborted) return;
+        const lastPage = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
+        if (page > lastPage) {
+          if (window.location.href === requestedUrl) updateSearch({ page: lastPage }, "replaceState");
           return;
         }
         setBooks(data.books || []);
@@ -108,18 +128,20 @@ function SearchPageContent() {
         setTotal(data.total || 0);
         setTookMs(data.tookMs || 0);
         setLoading(false);
-      })
-      .catch((err) => {
-        if (!isCurrent) return;
+      } catch (err) {
+        if (signal.aborted) return;
         setSearchError(true);
         console.error("Search fetch error:", err);
         setLoading(false);
-      });
+      }
+    }
 
+    const timer = setTimeout(loadResults, lastTypedUrl.current === requestedUrl ? 180 : 0);
     return () => {
-      isCurrent = false;
+      clearTimeout(timer);
+      controller.abort();
     };
-  }, [debouncedQuery, audience, subject, fullText, page, retry]);
+  }, [query, audience, subject, fullText, rawPage, page, offset, retry]);
 
   useEffect(() => {
     let active = true;
@@ -158,15 +180,16 @@ function SearchPageContent() {
             <Search className="absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none" />
             <input
               type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              value={input}
+              onChange={(e) => changeQuery(e.target.value)}
+              onBlur={() => { lastTypedUrl.current = null; }}
               placeholder="Search by book title or author"
               className="w-full h-10 pl-9 sm:pl-10 pr-9 rounded-xl bg-[var(--surface)] border border-[var(--line)] text-base sm:text-sm text-[var(--ink)] placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[var(--shelf-teal)]/40 transition-all shadow-xs"
               autoFocus
             />
-            {query && (
+            {input && (
               <button
-                onClick={() => setQuery("")}
+                onClick={() => changeQuery("")}
                 className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 p-1 cursor-pointer"
                 aria-label="Clear query"
               >
@@ -193,7 +216,8 @@ function SearchPageContent() {
             {AUDIENCE_FILTERS.map((f) => (
               <button
                 key={f.value}
-                onClick={() => { setAudience(f.value); setPage(0); }}
+                aria-pressed={audience === f.value}
+                onClick={() => audience !== f.value && updateSearch({ audience: f.value === "all" ? "" : f.value })}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   audience === f.value
                     ? "bg-[var(--shelf-teal)] text-white shadow-sm"
@@ -213,7 +237,8 @@ function SearchPageContent() {
             {SUBJECT_FILTERS.map((subj) => (
               <button
                 key={subj}
-                onClick={() => { setSubject(subj); setPage(0); }}
+                aria-pressed={subject === subj}
+                onClick={() => subject !== subj && updateSearch({ subject: subj === "All Subjects" ? "" : subj })}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
                   subject === subj
                     ? "bg-[var(--bookmark-amber)] text-white font-semibold shadow-sm"
@@ -225,7 +250,7 @@ function SearchPageContent() {
             ))}
           </div>
           <label className="flex w-fit cursor-pointer items-center gap-2 text-sm font-medium">
-            <input type="checkbox" checked={fullText} onChange={event => changeFullText(event.target.checked)} />
+            <input type="checkbox" checked={fullText} onChange={event => updateSearch({ fullText: event.target.checked ? "1" : "" })} />
             Full text available
           </label>
         </div>
@@ -263,13 +288,7 @@ function SearchPageContent() {
                 Try another title or change your search filters.
               </p>
               <button
-                onClick={() => {
-                  changeFullText(false);
-                  setQuery("");
-                  setAudience("all");
-                  setSubject("All Subjects");
-                  setPage(0);
-                }}
+                onClick={() => updateSearch({ q: "", audience: "", subject: "", fullText: "" })}
                 className="mt-4 px-4 py-2 rounded-xl bg-[var(--shelf-teal)] text-white text-xs font-semibold hover:brightness-110 shadow-sm cursor-pointer"
               >
                 Clear Filters & Show All Books
@@ -333,14 +352,14 @@ function SearchPageContent() {
             <div className="flex items-center justify-between mb-6 pb-3 border-b border-[var(--line)]">
               <div>
                 <h2 className="text-xl md:text-2xl font-serif font-bold text-[var(--ink)]">
-                  {debouncedQuery.trim().length === 1
-                    ? `Titles With a Word Starting With "${debouncedQuery.trim().toUpperCase()}"`
-                    : debouncedQuery.trim()
-                    ? `Books Matching "${debouncedQuery.trim()}"`
+                  {query.trim().length === 1
+                    ? `Titles With a Word Starting With "${query.trim().toUpperCase()}"`
+                    : query.trim()
+                    ? `Books Matching "${query.trim()}"`
                     : "Complete Library Catalog"}
                 </h2>
                 <p className="text-xs text-[var(--muted)] mt-1">
-                  Showing {page * PAGE_SIZE + 1}–{page * PAGE_SIZE + books.length} of {total} title{total === 1 ? "" : "s"}
+                  Showing {offset + 1}-{offset + books.length} of {total} title{total === 1 ? "" : "s"}
                 </p>
               </div>
             </div>
@@ -403,10 +422,10 @@ function SearchPageContent() {
 
             {total > PAGE_SIZE && (
               <nav aria-label="Search result pages" className="mt-6 flex items-center justify-center gap-4 text-sm">
-                <button disabled={page === 0} onClick={() => setPage(page - 1)}
+                <button disabled={page === 1} onClick={() => updateSearch({ page: page - 1 })}
                   className="rounded border px-3 py-2 disabled:opacity-40">Previous</button>
-                <span aria-live="polite">Page {page + 1} of {Math.ceil(total / PAGE_SIZE)}</span>
-                <button disabled={(page + 1) * PAGE_SIZE >= total} onClick={() => setPage(page + 1)}
+                <span aria-live="polite">Page {page} of {Math.ceil(total / PAGE_SIZE)}</span>
+                <button disabled={page * PAGE_SIZE >= total} onClick={() => updateSearch({ page: page + 1 })}
                   className="rounded border px-3 py-2 disabled:opacity-40">Next</button>
               </nav>
             )}

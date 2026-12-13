@@ -6,7 +6,7 @@ Padhante is a Next.js book discovery site. Readers can browse genre shelves, sea
 
 ## Features
 
-- **Book discovery** with genre shelves, title and author search, audience filters, pagination, and a **Full text available** filter.
+- **Book discovery** with genre shelves, title and author search, audience filters, pagination, and a **Full text available** filter. Copy the search URL to share the same query, filters and results page. Changing the query or filters takes you back to page 1.
 - **In-browser reading** with chapter navigation, paper/sepia/night themes, font controls, and fullscreen mode.
 - **Continue reading** with saved chapter and relative scroll position across signed-in devices.
 - **Private bookmarks and highlights** with optional notes and links back to saved passages.
@@ -130,7 +130,7 @@ Vercel deployments require hosted PostgreSQL. Reader accounts, sessions, shelves
 
 ## Verification
 
-[CI](.github/workflows/ci.yml) runs installation, TypeScript checks, tests, a production build, and a Chrome test for highlighting text and navigating to a saved passage on pushes and pull requests.
+[CI](.github/workflows/ci.yml) runs installation, TypeScript checks, tests and a production build on pushes and pull requests. Chrome tests cover shared search links through sign-in, refresh, browser history, shelf controls and reader highlights.
 
 Integration tests cover catalog seeding, pagination, full-text filtering, shelves, reading goals, preferences, reader visibility, recommendation feedback, and saved-passage access across accounts and sessions.
 

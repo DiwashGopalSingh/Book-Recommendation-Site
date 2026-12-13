@@ -17,6 +17,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Test shared search links and browser history in Chrome
+        run: |
+          npm run db:seed
+          node_modules/.bin/next start -H 127.0.0.1 -p 3278 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3278/login -o /dev/null
+          node scripts/test-search-navigation.mjs
       - name: Test reader selection and navigation in Chrome
         run: |
           node_modules/.bin/esbuild scripts/test-reader-marks.jsx --bundle --jsx=automatic --define:process.env.NODE_ENV='"production"' --outfile="$RUNNER_TEMP/marks.js"
