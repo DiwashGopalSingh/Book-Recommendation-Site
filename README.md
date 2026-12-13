@@ -95,9 +95,11 @@ Signed-in readers can set one book-count goal and a deadline on the homepage. Pr
 
 Signed-in readers can select **Not interested** on a personalized recommendation to hide that title from future suggestions. **Undo** restores its eligibility. Feedback is private and leaves the reader’s shelf and rating untouched.
 
-After updating the seed catalog, run either `npm run reco:build` or `npm run reco:py`. Both read the three seed files listed above and write `src/lib/catalog/book-similarities.json`. Commit the regenerated file with the dataset change.
+After updating the seed catalog, run either `npm run reco:build` or `npm run reco:py`. Both read the three seed files listed above and write the ten closest matches per book to `src/lib/catalog/book-similarities.json`. Run `npm test` to check coverage and rankings, then commit the regenerated file with the dataset change.
 
-At request time the app ranks published database records using this graph, author and subject overlap, and the reader’s preferences and shelf feedback. Shelf status and ratings affect the strength and direction of recommendation signals. Imported books can participate through their database metadata.
+Book pages show published matches in the saved order. If a book has no saved matches or some matches are unavailable, the app fills open slots using author, genre and subject overlap. This also supports books imported directly into the database.
+
+Personalized recommendations combine the graph with the reader's preferences and shelf feedback. Shelf status and ratings affect the strength and direction of recommendation signals.
 
 ## Stack and project layout
 

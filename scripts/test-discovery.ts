@@ -7,6 +7,9 @@ import { readFileSync } from "node:fs";
 import originals from "../src/lib/catalog/books-500.json";
 import additions from "../src/lib/catalog/gutenberg-additions.json";
 import expansion from "../src/lib/catalog/gutenberg-100.json";
+import similarities from "../src/lib/catalog/book-similarities.json";
+import { getDiscoveryBooks } from "../src/lib/catalog/discovery";
+import { getSimilarBooks } from "../src/lib/recommend/engine";
 import { runSeed } from "../src/lib/db/seed";
 import { mutateShelfItem, getAllShelvedBooks } from "../src/lib/catalog/shelfStore";
 import { formatPageCount } from "../src/lib/catalog/pageCount";
@@ -25,6 +28,38 @@ import { issueSession } from "../src/lib/session";
 import * as search from "../src/app/api/search/route";
 import * as feedback from "../src/app/api/recommendations/feedback/route";
 import * as recommendations from "../src/app/api/recommendations/route";
+
+async function checkSimilarities() {
+  const seedSlugs = [...originals, ...additions, ...expansion].map(book => book.slug);
+  const slugs = new Set(seedSlugs);
+  assert.equal(slugs.size, seedSlugs.length, "Duplicate seed slug");
+  assert.deepEqual(new Set(Object.keys(similarities)), slugs,
+    "Similarity graph is out of date. Run npm run reco:build and commit the result.");
+
+  const catalog = await getDiscoveryBooks();
+  for (const [slug, matches] of Object.entries(similarities)) {
+    assert.equal(matches.length, Math.min(10, slugs.size - 1), slug);
+    const seen = new Set([slug]);
+    let lastScore = 1;
+    for (const { slug: other, score } of matches) {
+      assert.ok(slugs.has(other) && !seen.has(other), `Invalid match: ${slug} -> ${other}`);
+      assert.ok(Number.isFinite(score) && score > 0 && score <= lastScore, slug);
+      lastScore = score;
+      seen.add(other);
+    }
+    const results = getSimilarBooks(slug, matches.length, catalog);
+    assert.deepEqual(results.map(({ slug, score }) => ({ slug, score })), matches, slug);
+  }
+
+  // A hidden or removed neighbor must be skipped without discarding the rest.
+  const [first, second] = similarities["the-book-of-dragons"];
+  const filtered = catalog.filter(book => book.slug !== first.slug);
+  const results = getSimilarBooks("the-book-of-dragons", 10, filtered);
+  assert.equal(results[0].slug, second.slug);
+  assert.equal(results.length, 10);
+  assert.ok(results.every(book => book.slug !== first.slug));
+  console.log(`Verified similarity rankings for all ${slugs.size} seed books.`);
+}
 
 async function checkGutenbergRepair(client: PGlite) {
   const migration = readFileSync("drizzle/0008_repair_gutenberg_editions.sql", "utf8");
@@ -325,6 +360,7 @@ async function checkDiscovery() {
     await runSeed();
     await checkGutenbergRepair(client);
     await checkPageCounts(client);
+    await checkSimilarities();
     assert.equal((await find("q=The%20Golden%20Threshold")).books[0].pageCount, 98);
     assert.equal((await find("q=Test%20Almanac")).books[0].pageCount, null);
     assert.equal((await find("q=Paris%20in%20the%20Twentieth%20Century&fullText=1")).total, 0);

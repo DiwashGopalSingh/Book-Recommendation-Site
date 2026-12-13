@@ -2,14 +2,12 @@
 """
 generate-book-embeddings.py
 ===========================
-Offline content-based recommendation & feature embedding generator for the 500-book catalog.
+Offline content-based recommendation generator for the full seed catalog.
 Implements the principles from the 'recommendation system/' workshop:
  - MovieLens/15-Doc-Embedding.ipynb
  - reco/recommend.py (NearestNeighbors & Cosine Distance)
 
-Generates:
- 1. Precomputed top-K similar book graph: src/lib/catalog/book-similarities.json
- 2. Feature vectors / embeddings metadata for inspection
+Writes the ten closest matches per book to src/lib/catalog/book-similarities.json.
 """
 
 import json

@@ -35,6 +35,17 @@ jobs:
         with:
           ref: ${{ github.event.deployment.sha }}
           persist-credentials: false
+      - name: Check live similarity rankings across the three seed files
+        shell: bash
+        run: |
+          set -euo pipefail
+          for slug in 813 the-patchwork-girl-of-oz the-book-of-dragons; do
+            curl --fail --silent --show-error --retry 3 --max-time 30 \
+              "https://padhante.vercel.app/api/recommendations?slug=$slug&limit=10" |
+              jq -e --arg slug "$slug" --slurpfile graph src/lib/catalog/book-similarities.json '
+                .bookSlug == $slug and (.similar | map({slug, score})) == $graph[0][$slug]
+              '
+          done
       - name: Check the page counts of both Gutenberg additions
         shell: bash
         run: |

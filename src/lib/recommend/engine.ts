@@ -27,43 +27,43 @@ export interface RecommendationResponse {
 const similarityWeights = new Map<string, { slug: string; score: number }[]>(Object.entries(similaritiesData));
 
 export function getSimilarBooks(slug: string, limit = 8, catalog: DiscoveryBook[]): SimilarBookMatch[] {
-  const precomputed = similarityWeights.get(slug) ?? [];
-  const target = catalog.find(b => b.slug === slug);
-  if (!target) return [];
+  const available = new Map(catalog.map(book => [book.slug, book]));
+  const target = available.get(slug);
+  if (!target || !(limit > 0)) return [];
+  available.delete(slug);
+  const targetSubjects = new Set(target.subjects.map(s => s.toLowerCase()));
 
-  const targetSubjects = new Set(target.subjects.map((s) => s.toLowerCase()));
+  const match = (candidate: DiscoveryBook, weight?: number): SimilarBookMatch => {
+    const shared = candidate.subjects.filter(s => targetSubjects.has(s.toLowerCase()));
+    const sameAuthor = target.authorSlug && candidate.authorSlug === target.authorSlug;
+    const sameGenre = target.genreSlug && candidate.genreSlug === target.genreSlug;
+    const score = weight ?? (shared.length * 2 + (sameGenre ? 2 : 0) + (sameAuthor ? 3 : 0)) / 10;
+    let reason = sameGenre ? `Shared genre in ${candidate.genreBadge}` : "Related library title";
+    if (sameAuthor) reason = `Same author (${candidate.authorName})`;
+    else if (shared.length) reason = `Shared themes: ${shared.slice(0, 2).join(", ")}`;
+    return {
+      slug: candidate.slug, title: candidate.title, authorName: candidate.authorName,
+      authorSlug: candidate.authorSlug, year: candidate.year, coverUrl: candidate.coverUrl,
+      genreBadge: candidate.genreBadge, genreSlug: candidate.genreSlug,
+      audienceLevel: candidate.audienceLevel, score: Math.min(1, score), reason, sharedSubjects: shared,
+    };
+  };
 
-  const weights = new Map(precomputed.map(match => [match.slug, match.score]));
-  const scored = catalog
-    .filter((b) => b.slug !== slug)
-    .map((candidate) => {
-      const shared = candidate.subjects.filter((s) => targetSubjects.has(s.toLowerCase()));
-      const authorMatch = target.authorSlug && candidate.authorSlug === target.authorSlug ? 1 : 0;
-      const genreMatch = target.genreSlug && candidate.genreSlug === target.genreSlug ? 1 : 0;
-      const score = weights.get(candidate.slug) ?? (shared.length * 2 + genreMatch * 2 + authorMatch * 3) / 10;
-      
-      let reason = genreMatch ? `Shared genre in ${candidate.genreBadge}` : "Related library title";
-      if (authorMatch) reason = `Same author (${candidate.authorName})`;
-      else if (shared.length > 0) reason = `Shared themes: ${shared.slice(0, 2).join(', ')}`;
+  // Preserve the graph's ranking while respecting the currently published catalog.
+  const ranked: SimilarBookMatch[] = [];
+  for (const neighbor of similarityWeights.get(slug) ?? []) {
+    const candidate = available.get(neighbor.slug);
+    if (!candidate) continue;
+    ranked.push(match(candidate, neighbor.score));
+    available.delete(neighbor.slug);
+    if (ranked.length >= limit) return ranked;
+  }
 
-      return {
-        slug: candidate.slug,
-        title: candidate.title,
-        authorName: candidate.authorName,
-        authorSlug: candidate.authorSlug,
-        year: candidate.year,
-        coverUrl: candidate.coverUrl,
-        genreBadge: candidate.genreBadge,
-        genreSlug: candidate.genreSlug,
-        audienceLevel: candidate.audienceLevel,
-        score: Math.min(1, score),
-        reason,
-        sharedSubjects: shared,
-      };
-    })
-    .filter(match => match.score > 0);
-
-  return scored.sort((a, b) => b.score - a.score).slice(0, limit);
+  // Metadata uses a different scoring scale. Only use it to fill remaining slots.
+  const fallback = Array.from(available.values(), book => match(book))
+    .filter(book => book.score > 0)
+    .sort((a, b) => b.score - a.score);
+  return ranked.concat(fallback.slice(0, limit - ranked.length));
 }
 
 /**
