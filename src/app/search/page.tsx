@@ -75,7 +75,11 @@ function SearchPageContent() {
   const [recommendations, setRecommendations] = useState<SimilarBookMatch[]>([]);
   const [total, setTotal] = useState(0);
   const [tookMs, setTookMs] = useState(0);
-  const [loading, setLoading] = useState(true);
+  // Never render the previous results under a new URL's page number, even
+  // during the render before the new fetch effect runs.
+  const requestKey = JSON.stringify([query, audience, subject, fullText, rawPage, retry]);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = loadedKey !== requestKey;
   const [savedBooks, setSavedBooks] = useState<string[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -99,7 +103,7 @@ function SearchPageContent() {
     const controller = new AbortController();
     const { signal } = controller;
     const requestedUrl = window.location.href;
-    setLoading(true);
+    setLoadedKey(null);
     setSearchError(false);
 
     const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(offset) });
@@ -127,12 +131,12 @@ function SearchPageContent() {
         setRecommendations(data.recommendations || []);
         setTotal(data.total || 0);
         setTookMs(data.tookMs || 0);
-        setLoading(false);
+        setLoadedKey(requestKey);
       } catch (err) {
         if (signal.aborted) return;
         setSearchError(true);
         console.error("Search fetch error:", err);
-        setLoading(false);
+        setLoadedKey(requestKey);
       }
     }
 
@@ -141,7 +145,7 @@ function SearchPageContent() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, audience, subject, fullText, rawPage, page, offset, retry]);
+  }, [query, audience, subject, fullText, rawPage, page, offset, requestKey]);
 
   useEffect(() => {
     let active = true;
