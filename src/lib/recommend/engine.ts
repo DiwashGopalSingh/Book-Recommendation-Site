@@ -38,9 +38,9 @@ export function getSimilarBooks(slug: string, limit = 8, catalog: DiscoveryBook[
     const sameAuthor = target.authorSlug && candidate.authorSlug === target.authorSlug;
     const sameGenre = target.genreSlug && candidate.genreSlug === target.genreSlug;
     const score = weight ?? (shared.length * 2 + (sameGenre ? 2 : 0) + (sameAuthor ? 3 : 0)) / 10;
-    let reason = sameGenre ? `Shared genre in ${candidate.genreBadge}` : "Related library title";
-    if (sameAuthor) reason = `Same author (${candidate.authorName})`;
-    else if (shared.length) reason = `Shared themes: ${shared.slice(0, 2).join(", ")}`;
+    let reason = sameGenre ? `Also in ${candidate.genreBadge}` : "Similar book details";
+    if (sameAuthor) reason = `Also by ${candidate.authorName}`;
+    else if (shared.length) reason = `Both cover ${shared.slice(0, 2).join(" and ")}`;
     return {
       slug: candidate.slug, title: candidate.title, authorName: candidate.authorName,
       authorSlug: candidate.authorSlug, year: candidate.year, coverUrl: candidate.coverUrl,
@@ -98,7 +98,7 @@ export function getPersonalizedRecommendations(
         (preferences.interests && preferences.interests.length > 0))
   );
 
-  // If neither shelved books nor preferences are present, return curated cold-start landmark picks
+  // Start with a fixed list of titles until the reader adds books or preferences.
   if (!hasShelved && !hasPreferences) {
     const coldStartSlugs = [
       "the-hound-of-the-baskervilles",
@@ -127,14 +127,14 @@ export function getPersonalizedRecommendations(
         genreSlug: b.genreSlug,
         audienceLevel: b.audienceLevel,
         score: 0,
-        reason: "Curated library classic to start your taste profile",
+        reason: "A starting point from the library",
         sharedSubjects: b.subjects.slice(0, 2),
       }));
 
     return {
       isColdStart: true,
       explanationNote:
-        "Curated starter landmarks across 10 genres. Complete your reading preferences or add books to your private shelf to unlock tailored recommendations.",
+        "These are starter suggestions. Add books to your shelf or choose your interests to get personalized recommendations.",
       recommendations: coldStartBooks.slice(0, limit),
     };
   }
@@ -245,7 +245,7 @@ export function getPersonalizedRecommendations(
   const topRecommendations = candidateScores.slice(0, limit);
   if (hasShelved && topRecommendations.length === 0 && limit > 0) {
     const starter = getPersonalizedRecommendations([], limit, undefined, neutralBooks);
-    return { ...starter, isColdStart: false, explanationNote: "Your shelf has no matching titles yet. Here are curated picks to explore." };
+    return { ...starter, isColdStart: false, explanationNote: "We found no close matches for your shelf. Here are other books to explore." };
   }
 
   // Craft explanation note
@@ -258,15 +258,13 @@ export function getPersonalizedRecommendations(
       })
       .slice(0, 3);
 
-    explanationNote = `Curated for your selected preferences & interests (${genreNames.join(', ')})${
-      hasShelved ? ` combined with ${userBooks.length} shelved titles` : ''
-    }.`;
+    explanationNote = `Padhante uses your preferred genres (${genreNames.join(', ')})${
+      hasShelved ? " and your shelf" : ""
+    } to suggest books.`;
   } else if (hasShelved) {
-    explanationNote = `Personalized for you based on ${userBooks.length} book${
-      userBooks.length > 1 ? "s" : ""
-    } on your private shelves.`;
+    explanationNote = "Padhante uses your shelved books, reading status and ratings to suggest similar titles.";
   } else {
-    explanationNote = `Curated library recommendations based on your preferences.`;
+    explanationNote = "Padhante matches your interests with book titles, descriptions and subjects.";
   }
 
   return {

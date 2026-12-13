@@ -92,7 +92,7 @@ export default function PersonalizedRecommendationsSection({
     return (
       <div className="mx-auto max-w-[1400px] px-4 py-8">
         <div className="h-64 rounded-2xl bg-stone-200/50 border border-[#E5DDD0] animate-pulse flex items-center justify-center text-stone-600 text-sm">
-          Computing personalized taste recommendations...
+          Finding books for you...
         </div>
       </div>
     );
@@ -118,11 +118,7 @@ export default function PersonalizedRecommendationsSection({
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-700/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-teal-800 border border-teal-700/20">
                 <Sparkles className="h-3.5 w-3.5" />
-                {hasPreferences
-                  ? 'Matched to Your Preferences & Interests'
-                  : data.isColdStart
-                  ? 'Curated Taste Foundations'
-                  : 'Dynamic Taste Profile'}
+                {data.isColdStart ? "Explore the Library" : "Personalized Suggestions"}
               </span>
 
               {savedBooks.length > 0 && (
@@ -141,11 +137,7 @@ export default function PersonalizedRecommendationsSection({
             </div>
 
             <h2 className="text-2xl md:text-3xl font-serif font-bold text-stone-900 tracking-tight">
-              {hasPreferences
-                ? 'Recommended For You · Tailored to Your Tastes'
-                : data.isColdStart
-                ? 'Recommended For You · Curator Highlights'
-                : 'Recommended For You · Tailored Selections'}
+              {data.isColdStart ? "Books to Get You Started" : "Recommended for You"}
             </h2>
 
             <p className="mt-1 text-sm text-stone-600 max-w-2xl leading-relaxed flex items-start gap-1.5">
@@ -196,12 +188,6 @@ export default function PersonalizedRecommendationsSection({
                 <span>Customize Your Interests</span>
               </button>
             )}
-            <div className="text-right">
-              <span className="font-semibold text-stone-700 block">Recommender Transparency</span>
-              <span className="text-[11px] text-stone-500">
-                Private offline taste profile · Vector &amp; subject matching
-              </span>
-            </div>
           </div>
         </div>
 

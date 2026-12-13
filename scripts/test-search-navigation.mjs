@@ -92,6 +92,22 @@ try {
   const lastPage = (await page.locator('nav[aria-label="Search result pages"]').innerText()).match(/of (\d+)/)[1];
   assert.deepEqual(params(), { q: "the", page: lastPage });
   console.log("Search links, refresh, history, sign-in, filter reset and page bounds passed.");
+
+  // Search uses the first result as its reference book. Its explanation should
+  // agree with the one on that book's own page.
+  for (const path of ["/search?q=Pride+and+Prejudice", "/book/pride-and-prejudice"]) {
+    await page.goto(origin + path);
+    const heading = page.getByRole("heading", { name: "Similar Books", exact: true });
+    await heading.waitFor();
+    const section = page.locator("section").filter({ has: heading });
+    const copy = await section.innerText();
+    assert.match(copy, /automatically.*Pride and Prejudice/i);
+    assert.doesNotMatch(copy, /hand[- ]matched|readers also enjoyed/i);
+    assert.ok(await section.locator('a[href="/book/sense-and-sensibility"]').count());
+  }
+  await page.goto(origin);
+  await page.getByRole("heading", { name: "Books to Get You Started" }).waitFor();
+  console.log("Book, search and starter recommendation labels passed.");
 } finally {
   await browser.close();
 }

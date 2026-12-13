@@ -4,13 +4,13 @@ import { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ShelfSaveAction } from "@/components/library/ShelfSaveAction";
+import { SimilarBooksHeading } from "@/components/library/SimilarBooksSection";
 import {
   Search,
   ArrowLeft,
   BookOpen,
   Sparkles,
   X,
-  Layers,
 } from "lucide-react";
 import type { SearchResultBook } from "@/lib/catalog/search";
 import type { SimilarBookMatch } from "@/lib/recommend/engine";
@@ -304,7 +304,7 @@ function SearchPageContent() {
               <div className="w-full">
                 <div className="flex items-center gap-2 text-xs font-bold text-[var(--shelf-teal)] uppercase tracking-wider mb-4">
                   <Sparkles className="w-4 h-4 text-amber-400" />
-                  <span>Curated Recommended Volumes</span>
+                  <span>More Books to Explore</span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
@@ -437,24 +437,7 @@ function SearchPageContent() {
             {/* Smart Recommendations Below Results */}
             {recommendations.length > 0 && (
               <section className="mt-16 pt-10 border-t border-[var(--line)]">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--shelf-teal)] uppercase tracking-wider mb-1">
-                      <Sparkles className="w-4 h-4 text-amber-400" />
-                      <span>Recommended Related Classics</span>
-                    </div>
-                    <h2 className="text-xl md:text-2xl font-serif font-bold text-[var(--ink)]">
-                      You Might Also Enjoy
-                    </h2>
-                    <p className="text-xs text-[var(--muted)] mt-0.5">
-                      Matched by genre and thematic affinity to your search results
-                    </p>
-                  </div>
-                  <span className="hidden sm:inline-flex items-center gap-1 text-xs text-[var(--muted)] bg-[var(--surface)] px-3 py-1 rounded-full border border-[var(--line)]">
-                    <Layers className="w-3.5 h-3.5 text-[var(--shelf-teal)]" />
-                    <span>Content RecSys</span>
-                  </span>
-                </div>
+                <SimilarBooksHeading title={books[0].title} />
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
                   {recommendations.slice(0, 6).map((reco) => (

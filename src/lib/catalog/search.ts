@@ -217,7 +217,7 @@ export async function searchCatalog(filters: SearchFilters): Promise<{
       (r) => !directResultsSlugs.has(r.slug)
     );
   } else if (rawQuery) {
-    // If no direct title match, provide curated recommendations
+    // With no results, use a fixed starting book for similarity suggestions.
     recommendations = getSimilarBooks("the-hound-of-the-baskervilles", 6, catalog);
   }
 

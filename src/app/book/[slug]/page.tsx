@@ -184,7 +184,6 @@ export default async function BookDetailPage({ params }: BookPageProps) {
           </div>
         </div>
 
-        {/* Stage A: Content-Based Similar Books & Readers Also Enjoyed */}
         <SimilarBooksSection
           currentBookTitle={work.title}
           similarBooks={similarBooks}

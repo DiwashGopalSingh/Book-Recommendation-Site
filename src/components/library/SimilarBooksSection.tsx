@@ -1,12 +1,27 @@
 'use client';
 
 import Link from "next/link";
-import { Sparkles, ArrowRight, BookOpen, Layers } from "lucide-react";
-import { SimilarBookMatch } from "@/lib/recommend/engine";
+import { Sparkles } from "lucide-react";
+import type { SimilarBookMatch } from "@/lib/recommend/engine";
 
 interface SimilarBooksSectionProps {
   currentBookTitle: string;
   similarBooks: SimilarBookMatch[];
+}
+
+export function SimilarBooksHeading({ title }: { title: string }) {
+  return (
+    <div className="mb-6">
+      <h2 className="flex items-center gap-2 text-2xl md:text-3xl font-serif font-bold text-[var(--ink)]">
+        <Sparkles aria-hidden="true" className="h-5 w-5 text-[var(--shelf-teal)]" />
+        Similar Books
+      </h2>
+      <p className="mt-1 text-sm text-[var(--muted)]">
+        Padhante automatically finds books like <em className="font-semibold text-[var(--ink)]">{title}</em>{" "}
+        by comparing details such as genre, subject and author.
+      </p>
+    </div>
+  );
 }
 
 export default function SimilarBooksSection({
@@ -17,28 +32,7 @@ export default function SimilarBooksSection({
 
   return (
     <section className="mt-16 pt-12 border-t border-[var(--line)]">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-[var(--shelf-teal)] uppercase tracking-wider mb-1.5">
-            <Sparkles className="w-4 h-4" />
-            <span>Content-Based Recommendation Engine</span>
-          </div>
-          <h2 className="text-2xl md:text-3xl font-serif font-bold text-[var(--ink)]">
-            Readers Also Enjoyed
-          </h2>
-          <p className="text-sm text-[var(--muted)] mt-1">
-            Hand-matched based on thematic overlap with{" "}
-            <span className="font-semibold text-[var(--ink)] italic">
-              {currentBookTitle}
-            </span>
-          </p>
-        </div>
-
-        <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] bg-[var(--surface)] px-3 py-1.5 rounded-full border border-[var(--line)]">
-          <Layers className="w-3.5 h-3.5 text-[var(--shelf-teal)]" />
-          <span>Vector & Subject Similarity</span>
-        </div>
-      </div>
+      <SimilarBooksHeading title={currentBookTitle} />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
         {similarBooks.map((book) => (
