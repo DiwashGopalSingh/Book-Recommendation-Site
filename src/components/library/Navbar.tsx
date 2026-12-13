@@ -8,6 +8,7 @@ import {
   Search,
   Bookmark,
   LogOut,
+  KeyRound,
   Sparkles,
   ArrowLeft,
   X,
@@ -290,10 +291,11 @@ export function Navbar({ onOpenAuth, onOpenPreferences, savedCount }: NavbarProp
           {user ? (
             /* Logged-In User Profile & Sign Out */
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="hidden sm:flex items-center gap-2 rounded-lg bg-teal-700/10 border border-teal-700/20 px-3 py-1.5 text-xs text-teal-800">
-                <span className="h-2 w-2 rounded-full bg-emerald-600 animate-pulse" />
-                <span className="font-semibold">{user.name}</span>
-              </div>
+                <Link href="/forgot-password?manage=1" title="Manage password recovery" aria-label="Manage password recovery"
+                  className="flex items-center gap-2 rounded-lg bg-teal-700/10 border border-teal-700/20 px-2 sm:px-3 py-1.5 text-xs text-teal-800 hover:bg-teal-100">
+                  <KeyRound className="h-4 w-4" />
+                  <span className="hidden sm:inline font-semibold">{user.name}</span>
+                </Link>
               <button
                 onClick={handleLogout}
                 title="Sign Out of Library"

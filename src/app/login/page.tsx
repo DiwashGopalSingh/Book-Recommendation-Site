@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { loginRedirectPath } from './redirect';
 import { AuthTabs } from '@/components/auth';
+import { SaveRecoveryCode } from '@/components/auth/RecoveryCard';
 import { signInUser, signUpUser, loadCurrentUser, logoutUser } from '@/lib/auth';
 import { ArrowLeft, BookOpen, ShieldCheck, Sparkles, Check, LogOut, ArrowRight, UserCheck } from 'lucide-react';
 
@@ -14,6 +15,7 @@ function LoginContent() {
   const redirectTarget = loginRedirectPath(searchParams.get('redirect'));
 
   const [isSignUp, setIsSignUp] = useState(false);
+  const [recoveryCode, setRecoveryCode] = useState<string>();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -46,31 +48,21 @@ function LoginContent() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError(null);
 
-    if (isSignUp) {
-      const result = await signUpUser(formData.name, formData.email, formData.password);
-      if (result.success) {
-        setToastMessage(`Account created! Welcome, ${result.user?.name || 'Reader'}!`);
-        setTimeout(() => {
-          router.push(redirectTarget);
-        }, 1000);
-      } else {
-        setError(result.error || 'Failed to create account.');
-        setLoading(false);
-      }
+    const result = isSignUp
+      ? await signUpUser(formData.name, formData.email, formData.password)
+      : await signInUser(formData.email, formData.password);
+    if (!result.success) {
+      setError(result.error || 'Could not sign in.');
+      setLoading(false);
+    } else if (result.recoveryCode) {
+      setFormData({ name: '', email: '', password: '' });
+      setRecoveryCode(result.recoveryCode);
     } else {
-      const result = await signInUser(formData.email, formData.password);
-      if (result.success) {
-        setToastMessage(`Signed in as ${result.user?.name}! Opening library...`);
-        setTimeout(() => {
-          router.push(redirectTarget);
-        }, 800);
-      } else {
-        setError(result.error || 'Invalid credentials.');
-        setLoading(false);
-      }
+      router.replace(redirectTarget);
     }
   };
 
@@ -82,6 +74,10 @@ function LoginContent() {
     setToastMessage('Signed out successfully.');
     setTimeout(() => setToastMessage(null), 2500);
   };
+
+  if (recoveryCode) {
+    return <SaveRecoveryCode code={recoveryCode} onContinue={() => router.replace(redirectTarget)} />;
+  }
 
   const signInFields = {
     header: 'Sign In to Library',
@@ -194,6 +190,7 @@ function LoginContent() {
             <p className="text-xs text-neutral-400">{currentUser.email}</p>
 
             <div className="mt-6 flex flex-col gap-3">
+              <Link href="/forgot-password?manage=1" className="text-sm text-teal-300 hover:underline">Manage password recovery</Link>
               <Link
                 href={redirectTarget}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-lg hover:brightness-110 active:scale-98 transition-all"
@@ -216,7 +213,12 @@ function LoginContent() {
           formFields={currentFields}
           handleSubmit={handleSubmit}
           goTo={handleToggleMode}
-        />
+        >
+          {!isSignUp && (
+            <Link href={redirectTarget === "/" ? "/forgot-password" : "/forgot-password?redirect=" + encodeURIComponent(redirectTarget)}
+              className="block text-right text-sm text-teal-300 hover:underline">Forgot password?</Link>
+          )}
+        </AuthTabs>
       )}
     </main>
   );

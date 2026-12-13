@@ -7,9 +7,9 @@ export const sessionCookie = "cl_session";
 export const sessionLifetime = 7 * 24 * 60 * 60;
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
-export async function issueSession(userId: string) {
+export async function issueSession(userId: string, connection?: Awaited<ReturnType<typeof getDatabase>>) {
   const token = randomBytes(32).toString("hex");
-  const db = await getDatabase();
+  const db = connection ?? await getDatabase();
   await db.insert(readerSessions).values({
     tokenHash: hash(token), userId, expiresAt: new Date(Date.now() + sessionLifetime * 1000),
   });

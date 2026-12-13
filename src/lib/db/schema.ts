@@ -270,6 +270,11 @@ export const users = pgTable(
     email: text("email").unique(), // Nullable for managed child accounts
     emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
     passwordHash: text("password_hash"),
+    recoveryCodeHash: text("recovery_code_hash"),
+    resetTokenHash: text("reset_token_hash"),
+    resetExpiresAt: timestamp("reset_expires_at", { withTimezone: true }),
+    recoveryAttempts: integer("recovery_attempts").notNull().default(0),
+    recoveryWindow: timestamp("recovery_window", { withTimezone: true }),
     readingPreferences: jsonb("reading_preferences").$type<import("../auth").UserPreferences>(),
     preferredLanguages: jsonb("preferred_languages").$type<string[]>().default(["en"]),
     interfaceLanguage: text("interface_language").default("en"),

@@ -1,12 +1,10 @@
-import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDatabase, users } from "@/lib/db";
+import { hashPassword, newRecoveryCode, passwordMatches } from "@/lib/passwords";
 import { issueSession, revokeSession, sessionCookie, sessionLifetime, sessionReader } from "@/lib/session";
 
-const derive = promisify(scrypt);
 const credentials = z.object({
   action: z.enum(["signup", "signin"]),
   email: z.email().max(320), password: z.string().min(1).max(1024),
@@ -25,26 +23,34 @@ export async function POST(req: NextRequest) {
   const { action, password, name } = parsed.data;
   const email = parsed.data.email.toLowerCase();
   const db = await getDatabase();
-  let reader;
+  let reader: typeof users.$inferSelect | undefined;
   if (action === "signup") {
-    const salt = randomBytes(16).toString("hex");
-    const digest = await derive(password, salt, 64) as Buffer;
     [reader] = await db.insert(users).values({
-      email, displayName: name || "Community Reader", passwordHash: salt + ":" + digest.toString("hex"),
+      email, displayName: name || "Community Reader", passwordHash: await hashPassword(password),
     }).onConflictDoNothing({ target: users.email }).returning();
     if (!reader) return NextResponse.json({ error: "An account already uses this email." }, { status: 409 });
   } else {
     [reader] = await db.select().from(users).where(eq(users.email, email));
-    const [salt, expected] = reader?.passwordHash?.split(":") ?? [];
-    const actual = await derive(password, salt || "unregistered-reader", 64) as Buffer;
-    if (reader?.status !== "active" || !expected || expected.length !== 128 ||
-        !timingSafeEqual(actual, Buffer.from(expected, "hex"))) {
+    if (!await passwordMatches(password, reader?.passwordHash) || reader?.status !== "active") {
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
   }
+  // Serialize session issuance with password resets. A concurrent password change
+  // must not leave a new session authenticated with the old password.
+  const { id, passwordHash } = reader;
+  const issued = await db.transaction(async tx => {
+    const [current] = await tx.select({ code: users.recoveryCodeHash }).from(users)
+      .where(and(eq(users.id, id), eq(users.passwordHash, passwordHash!), eq(users.status, "active")))
+      .for("update");
+    if (!current) return null;
+    const recovery = current.code ? null : newRecoveryCode();
+    if (recovery) await tx.update(users).set({ recoveryCodeHash: recovery.hash }).where(eq(users.id, id));
+    return { token: await issueSession(id, tx), recoveryCode: recovery?.code };
+  });
+  if (!issued) return NextResponse.json({ error: "Please sign in again." }, { status: 401, headers: privateHeaders });
   await revokeSession(req);
-  const token = await issueSession(reader.id);
-  const response = NextResponse.json({ user: { name: reader.displayName, email: reader.email, preferences: reader.readingPreferences ?? undefined } }, { headers: privateHeaders });
+  const { token, recoveryCode } = issued;
+  const response = NextResponse.json({ recoveryCode, user: { name: reader.displayName, email: reader.email, preferences: reader.readingPreferences ?? undefined } }, { headers: privateHeaders });
   response.cookies.set(sessionCookie, token, { httpOnly: true, sameSite: "lax", secure: req.nextUrl.protocol === "https:", path: "/", maxAge: sessionLifetime });
   return response;
 }

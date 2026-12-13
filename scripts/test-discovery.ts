@@ -16,6 +16,7 @@ import { formatPageCount } from "../src/lib/catalog/pageCount";
 import { getBookBySlug } from "../src/lib/catalog/queries";
 import * as genres from "../src/app/api/genres/route";
 import * as authApi from "../src/app/api/auth/route";
+import { checkPasswordRecovery } from "./test-password-recovery";
 import * as prefsApi from "../src/app/api/preferences/route";
 import * as goalsApi from "../src/app/api/reading-goal/route";
 import * as marksApi from "../src/app/api/reader-marks/route";
@@ -145,6 +146,7 @@ async function checkDiscovery() {
   Object.assign(globalThis, { padhanteDatabase: Promise.resolve(db) });
   try {
     await migrate(db, { migrationsFolder: "drizzle" });
+    await checkPasswordRecovery();
     const find = async (query: string) => {
       const response = await search.GET(new NextRequest("http://localhost/api/search?" + query));
       assert.equal(response.status, 200);

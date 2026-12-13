@@ -5,6 +5,8 @@ import { ContinueReading } from "@/components/library/ContinueReading";
 import type { GenreShelfData } from '@/components/library/shelfData';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { SaveRecoveryCode } from '@/components/auth/RecoveryCard';
 import { Navbar, CoverflowHero, ShelfSection, type FeaturedBook, PersonalizedRecommendationsSection } from '@/components/library';
 import { AuthTabs, PreferencesOnboardingModal } from '@/components/auth';
 import {
@@ -71,6 +73,7 @@ export default function CommunityLibraryPage() {
   });
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
+  const [recoveryCode, setRecoveryCode] = useState<string>();
 
   // Check authentication on mount - opens with Login section unless actively signed in
   useEffect(() => {
@@ -145,13 +148,15 @@ export default function CommunityLibraryPage() {
 
   const handleLoginSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (authLoading) return;
     setAuthLoading(true);
     setAuthError(null);
 
     if (isSignUp) {
       const result = await signUpUser(formData.name, formData.email, formData.password);
       if (result.success && result.user) {
-        // Save user and immediately display Preferences & Interests Questionnaire
+        setRecoveryCode(result.recoveryCode);
+        setFormData({ name: '', email: '', password: '' });
         setCurrentUser(result.user);
         setIsPreferencesModalOpen(true);
         setStatusMessage(`Account created! Welcome, ${result.user.name}. Let's personalize your library.`);
@@ -163,6 +168,8 @@ export default function CommunityLibraryPage() {
     } else {
       const result = await signInUser(formData.email, formData.password);
       if (result.success && result.user) {
+        setRecoveryCode(result.recoveryCode);
+        setFormData({ name: '', email: '', password: '' });
         setStatusMessage(`Welcome back, ${result.user.name}! Opening library...`);
         setCurrentUser(result.user);
         setTimeout(() => setStatusMessage(null), 3000);
@@ -198,6 +205,10 @@ export default function CommunityLibraryPage() {
     setStatusMessage(message);
     setTimeout(() => setStatusMessage(null), 3000);
   };
+
+  if (recoveryCode) {
+    return <SaveRecoveryCode code={recoveryCode} onContinue={() => setRecoveryCode(undefined)} />;
+  }
 
   // SSR loading skeleton
   if (!authChecked) {
@@ -317,7 +328,9 @@ export default function CommunityLibraryPage() {
           formFields={isSignUp ? signUpFields : signInFields}
           handleSubmit={handleLoginSubmit}
           goTo={handleToggleMode}
-        />
+        >
+          {!isSignUp && <Link href="/forgot-password" className="block text-right text-sm text-teal-300 hover:underline">Forgot password?</Link>}
+        </AuthTabs>
       </main>
     );
   }

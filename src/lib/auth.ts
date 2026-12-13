@@ -63,7 +63,7 @@ export async function loadCurrentUser() {
 }
 
 async function authenticate(action: string, email: string, password: string, name?: string):
-  Promise<{success: boolean; user?: UserProfile; error?: string}> {
+  Promise<{success: boolean; user?: UserProfile; error?: string; recoveryCode?: string}> {
   let response: Response;
   try {
     response = await fetch('/api/auth', {
@@ -85,7 +85,7 @@ async function authenticate(action: string, email: string, password: string, nam
     // The server session still works when browser storage is unavailable.
   }
   window.dispatchEvent(new CustomEvent('auth-changed', { detail: { user } }));
-  return { success: true, user };
+  return { success: true, user, recoveryCode: data.recoveryCode };
 }
 
 export const signInUser = (email: string, password: string) => authenticate('signin', email, password);

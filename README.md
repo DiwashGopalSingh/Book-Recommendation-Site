@@ -14,6 +14,7 @@ Padhante is a Next.js book discovery site. Readers can browse genre shelves, sea
 - **Private reading goals** with a book-count target, deadline, and progress from your Read shelf.
 - **Personalized recommendations** with **Not interested** feedback and **Undo**.
 - **Synced reading preferences** for favorite genres, interests, and reading pace.
+- **Password recovery** using a private one-time code, with optional verified email links.
 
 Sign in to open search, book details, and the reader. Account features use the connected database. Reader appearance settings are stored in the current browser.
 
@@ -53,6 +54,22 @@ DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
 | `npm run reco:py` | Rebuild the same score file with Python 3 |
 
 For a local production build, run `npm run db:seed`, `npm run build`, and `npm start` in that order.
+
+## Password recovery
+
+Save the code shown at sign-up or on your first password sign-in after this update. Keep it in a password manager or another private place. Select the key icon beside Sign Out to replace it using your current password.
+
+If you forget your password, choose [Forgot password?](https://padhante.vercel.app/forgot-password) on either sign-in screen. Enter your account email, recovery code and new password. A successful reset signs out all devices, invalidates old recovery details and shows a new code once. Your shelf, highlights and reading progress stay on your account.
+
+Codes work without an email service. To also enable email links, configure these server-only environment variables in Vercel and redeploy.
+
+| Variable | Value |
+| --- | --- |
+| `RESEND_API_KEY` | A Resend API key with sending permission |
+| `PASSWORD_RESET_FROM` | A sender address on a domain verified with Resend |
+| `PASSWORD_RESET_ORIGIN` | `https://padhante.vercel.app` for production, or the trusted HTTPS origin of your own deployment |
+
+With email configured, sign in, select the key icon and choose **Set up email recovery**. Confirm your password and open the verification email. Only verified addresses can receive password reset links. Each link works once for 15 minutes. The app stores hashes of recovery secrets. If you lose both your password and code before verifying an address, the account cannot be recovered through email alone.
 
 ## Catalog and reader
 

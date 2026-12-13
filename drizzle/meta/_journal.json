@@ -71,6 +71,13 @@
       "when": 1795533935446,
       "tag": "0009_catalog_page_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795533935447,
+      "tag": "0010_password_recovery",
+      "breakpoints": true
     }
   ]
 }
