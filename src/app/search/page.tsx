@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ShelfSaveAction } from "@/components/library/ShelfSaveAction";
 import { SimilarBooksHeading } from "@/components/library/SimilarBooksSection";
+import { GENRE_FILTERS, resolveSubject } from "@/lib/catalog/books-500";
 import {
   Search,
   ArrowLeft,
@@ -22,19 +23,7 @@ const AUDIENCE_FILTERS = [
   { label: "Adults", value: "adult" },
 ];
 
-const SUBJECT_FILTERS = [
-  "All Subjects",
-  "Mystery & Crime",
-  "Science Fiction",
-  "Philosophy & Ethics",
-  "Adventure",
-  "Gothic & Horror",
-  "Romance & Society",
-  "History & Life",
-  "Children's & YA",
-  "Poetry & Epics",
-  "Wit & Satire",
-];
+const SUBJECT_FILTERS = [{ slug: "", label: "All Subjects" }, ...GENRE_FILTERS];
 
 const PAGE_SIZE = 24;
 
@@ -61,7 +50,8 @@ function SearchPageContent() {
   const searchParams = useSearchParams();
   const query = searchParams.get("q") || "";
   const audience = searchParams.get("audience") || "all";
-  const subject = searchParams.get("subject") || "All Subjects";
+  const { genre, topic } = resolveSubject(searchParams.get("subject"));
+  const subject = genre?.slug ?? topic;
   const fullText = searchParams.get("fullText") === "1";
   const rawPage = searchParams.get("page") ?? "1";
   const page = /^[1-9]\d*$/.test(rawPage) && Number.isSafeInteger(Number(rawPage) * PAGE_SIZE)
@@ -110,7 +100,7 @@ function SearchPageContent() {
     if (fullText) params.set("fullText", "1");
     if (query) params.set("q", query);
     if (audience && audience !== "all") params.set("audience", audience);
-    if (subject && subject !== "All Subjects") params.set("subject", subject);
+    if (subject) params.set("subject", subject);
 
     async function loadResults() {
       try {
@@ -238,18 +228,18 @@ function SearchPageContent() {
             <span className="text-xs font-bold text-[var(--muted)] uppercase tracking-wider mr-1">
               Genre:
             </span>
-            {SUBJECT_FILTERS.map((subj) => (
+            {SUBJECT_FILTERS.map(({ slug, label }) => (
               <button
-                key={subj}
-                aria-pressed={subject === subj}
-                onClick={() => subject !== subj && updateSearch({ subject: subj === "All Subjects" ? "" : subj })}
+                key={slug}
+                aria-pressed={subject === slug}
+                onClick={() => subject !== slug && updateSearch({ subject: slug ? label : "" })}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
-                  subject === subj
+                  subject === slug
                     ? "bg-[var(--bookmark-amber)] text-white font-semibold shadow-sm"
                     : "bg-[var(--surface)] border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                {subj}
+                {label}
               </button>
             ))}
           </div>

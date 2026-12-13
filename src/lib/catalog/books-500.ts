@@ -24,6 +24,7 @@ export interface GenreDefinition {
   slug: string;
   name: string;
   badge: string;
+  filterLabel?: string;
   subtitle: string;
 }
 
@@ -36,12 +37,14 @@ export const CATALOG_GENRES: GenreDefinition[] = [
   },
   {
     "slug": "sci-fi",
+    "filterLabel": "Science Fiction",
     "name": "Science Fiction & Speculative Fiction",
     "badge": "Sci-Fi",
     "subtitle": "Cosmic odysseys, visionary technology, time paradoxes, and alien worlds"
   },
   {
     "slug": "philosophy",
+    "filterLabel": "Philosophy & Ethics",
     "name": "Philosophy, Ethics & Wisdom",
     "badge": "Philosophy",
     "subtitle": "Foundational ethics, Stoic discipline, existential inquiries, and ancient wisdom"
@@ -60,6 +63,7 @@ export const CATALOG_GENRES: GenreDefinition[] = [
   },
   {
     "slug": "romance-society",
+    "filterLabel": "Romance & Society",
     "name": "Romance, Society & Manners",
     "badge": "Romance",
     "subtitle": "Sparkling drawing-room wit, passionate devotion, and piercing social satire"
@@ -89,3 +93,18 @@ export const CATALOG_GENRES: GenreDefinition[] = [
     "subtitle": "Pungent social parodies, sparkling comedies of errors, and joyous humor"
   }
 ];
+
+// Shared search URLs use display labels. Resolve those, shelf names and badges
+// to the same stable IDs that the homepage uses to group books.
+export const GENRE_FILTERS = CATALOG_GENRES.map(({ slug, name, badge, filterLabel = badge }) => ({
+  slug,
+  label: filterLabel,
+  aliases: [slug, name, badge, filterLabel].map(value => value.toLowerCase()),
+}));
+
+export function resolveSubject(value?: string | null) {
+  const key = value?.trim().toLowerCase();
+  if (!key || key === "all" || key === "all subjects") return { genre: undefined, topic: "" };
+  const genre = GENRE_FILTERS.find(filter => filter.aliases.includes(key));
+  return { genre, topic: genre ? "" : key };
+}

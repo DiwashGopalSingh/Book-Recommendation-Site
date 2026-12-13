@@ -8,6 +8,7 @@ import originals from "../src/lib/catalog/books-500.json";
 import additions from "../src/lib/catalog/gutenberg-additions.json";
 import expansion from "../src/lib/catalog/gutenberg-100.json";
 import similarities from "../src/lib/catalog/book-similarities.json";
+import { GENRE_FILTERS } from "../src/lib/catalog/books-500";
 import { getDiscoveryBooks } from "../src/lib/catalog/discovery";
 import { getSimilarBooks } from "../src/lib/recommend/engine";
 import { runSeed } from "../src/lib/db/seed";
@@ -398,6 +399,18 @@ async function checkDiscovery() {
     assert.equal((await getAllShelvedBooks(reader.id, book.id))[0].title, "Catalog edit");
     const shelves = await (await genres.GET()).json();
     assert.equal(shelves.totalBooks, workCount - 1);
+    // Compare the actual titles, since equal counts can still hide mismatches.
+    for (const { slug, label } of GENRE_FILTERS) {
+      const shelf = shelves.shelves.find((entry: { slug: string }) => entry.slug === slug);
+      assert.ok(shelf?.books.length, label);
+      const expected = shelf.books.map((book: { id: string }) => book.id).sort();
+      for (const subject of new Set([label, slug])) {
+        const result = await find(new URLSearchParams({ subject, limit: "500" }).toString());
+        assert.equal(result.total, expected.length, subject);
+        assert.deepEqual(result.books.map((book: { slug: string }) => book.slug).sort(), expected, subject);
+      }
+    }
+    console.log(`Verified search membership for all ${GENRE_FILTERS.length} genre shelves.`);
     const lengths = new Map<string, number | null>();
     for (const shelf of shelves.shelves) {
       for (const card of shelf.books) lengths.set(card.id, card.pages);

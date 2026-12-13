@@ -1,4 +1,5 @@
 import { getDiscoveryBooks, type DiscoveryBook } from "./discovery";
+import { resolveSubject } from "./books-500";
 import { getSimilarBooks, SimilarBookMatch } from "@/lib/recommend/engine";
 
 import { and, eq, ne } from "drizzle-orm";
@@ -60,6 +61,7 @@ export async function searchCatalog(filters: SearchFilters): Promise<{
   const cleanQ = cleanString(rawQuery);
   if (rawQuery && !cleanQ) return { books: [], total: 0, recommendations: [] };
   const isSingleLetter = rawQuery.length === 1 && /[a-z0-9]/.test(rawQuery);
+  const { genre, topic } = resolveSubject(subject);
 
   const db = await getDatabase();
   const [books, identifiers] = await Promise.all([
@@ -80,18 +82,12 @@ export async function searchCatalog(filters: SearchFilters): Promise<{
       }
     }
 
-    // 2. Subject / Genre Filter
-    if (subject && subject !== "all" && subject !== "All Subjects") {
-      const targetSubj = subject.toLowerCase().trim();
-      const hasSubject =
-        b.genre.toLowerCase().includes(targetSubj) ||
-        b.genreBadge.toLowerCase().includes(targetSubj) ||
-        b.subjects.some((s) => s.toLowerCase().includes(targetSubj));
-
-      if (!hasSubject) {
-        continue;
-      }
-    }
+    // Genre filters match the homepage shelf exactly. Other subject queries
+    // still support partial text matches, including on imported books.
+    if (genre && b.genreSlug !== genre.slug) continue;
+    if (topic && !b.genre.toLowerCase().includes(topic) &&
+        !b.genreBadge.toLowerCase().includes(topic) &&
+        !b.subjects.some(s => s.toLowerCase().includes(topic))) continue;
 
     // 3. Search Matching
     if (!rawQuery) {
